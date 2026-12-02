@@ -48,7 +48,7 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['name', 'done', 'at'])
           && request.resource.data.name is string && request.resource.data.name.size() <= 30
           && request.resource.data.done is map
-          && request.resource.data.done.keys().hasOnly(['lab1', 'lab2', 'lab3', 'lab4', 'lab5', 'fix', 'prd', 'build', 'polish', 'check'])
+          && request.resource.data.done.keys().hasOnly(['show', 'lab1', 'lab2', 'lab3', 'lab4', 'lab5', 'fix', 'prd', 'build', 'polish', 'check'])
           && request.resource.data.at == request.time;
       }
 
@@ -64,6 +64,35 @@ service cloud.firestore {
           && request.resource.data.cid is string && request.resource.data.cid.size() <= 40
           && request.resource.data.at == request.time;
       }
+      match /sheets/{cid} {
+        allow get: if true;
+        allow list, delete: if isAdmin();
+        allow create, update: if roomOpen()
+          && cid.size() <= 40
+          && request.resource.data.keys().hasOnly(['name', 'app', 'how', 'good', 'goodNote', 'bad', 'badNote', 'take', 'why', 'myApp', 'feat', 'at'])
+          && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 30
+          && request.resource.data.app is string && request.resource.data.app.size() <= 60
+          && request.resource.data.how is string && request.resource.data.how.size() <= 200
+          && request.resource.data.good is string && request.resource.data.good.size() <= 200
+          && request.resource.data.goodNote is string && request.resource.data.goodNote.size() <= 150
+          && request.resource.data.bad is string && request.resource.data.bad.size() <= 200
+          && request.resource.data.badNote is string && request.resource.data.badNote.size() <= 150
+          && request.resource.data.take is string && request.resource.data.take.size() <= 200
+          && request.resource.data.why is string && request.resource.data.why.size() <= 200
+          && request.resource.data.myApp is string && request.resource.data.myApp.size() <= 150
+          && request.resource.data.feat is string && request.resource.data.feat.size() <= 150
+          && request.resource.data.at == request.time;
+      }
+    }
+
+    match /showroom/{id} {
+      allow read: if true;
+      allow delete: if isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['title', 'url', 'desc', 'at'])
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 60
+        && request.resource.data.url is string && request.resource.data.url.size() <= 400 && request.resource.data.url.matches('https://.+')
+        && request.resource.data.desc is string && request.resource.data.desc.size() <= 120;
     }
 
     match /{document=**} {
