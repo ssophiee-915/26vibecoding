@@ -394,6 +394,30 @@ details.past-box summary{cursor:pointer;font-size:14px;color:var(--muted);paddin
 .ready-list li{display:grid;gap:6px}
 .ready-list li>a{justify-self:start;margin-left:29px}
 #v-teacher .vgrid{max-width:none}
+.gate{position:fixed;inset:0;z-index:45;background:var(--bg);display:grid;place-items:center;padding:20px;overflow:auto}
+.gate-box{width:min(460px,100%);display:grid;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:28px clamp(20px,4vw,34px);box-shadow:0 20px 50px rgba(0,0,0,.08)}
+.gate-box h1{font-size:clamp(26px,1.2rem + 1.5vw,34px)}
+.gate-box .brand small{display:block}
+.gate-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.gate-in,.code-in{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;letter-spacing:.18em;text-transform:uppercase}
+.gate-in{width:100%;font-size:24px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.gate-in:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+.gate-box > .btn{justify-self:start}
+.gate-box > a.note{justify-self:start}
+body.gated{overflow:hidden}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.roomchip{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.roomchip b{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.1em;color:var(--ink)}
+.linkbtn{border:0;background:none;padding:0;color:var(--accent);text-decoration:underline;cursor:pointer;font-size:13px}
+.roomcur{display:grid;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.roomcode{display:grid;gap:2px}
+.roomcode .code{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-weight:700;font-size:clamp(34px,4vw,48px);letter-spacing:.14em;line-height:1.1;color:var(--accent)}
+.code-s{font-family:ui-monospace,Menlo,Consolas,monospace!important;letter-spacing:.1em}
+.newroom{display:grid;gap:10px}
+.tdash{display:grid;gap:16px}
+.code-big{display:block;font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-weight:700;font-size:2.6em;letter-spacing:.16em;color:var(--slot);line-height:1.1}
+.code-url{font-size:.5em;color:var(--pmut);word-break:break-all}
+@media (max-width:480px){ .gate-form{grid-template-columns:minmax(0,1fr)} }
 body.live .views{padding-bottom:110px}
 @media (max-width:1023px){ .home-grid{grid-template-columns:minmax(0,1fr)} }
 </style>
@@ -406,7 +430,7 @@ body.live .views{padding-bottom:110px}
       <button type="button" class="ibtn close-drawer" id="drawer-close" aria-label="메뉴 닫기"><svg class="ic" data-i="x"></svg></button>
     </div>
     <ul class="tree" id="tree"></ul>
-    <div class="side-foot"><span>입력한 내용과 체크는 이 기기의 이 브라우저에 저장됩니다.</span><a href="#teacher" class="live-only" hidden id="teacher-link">강사용 화면</a></div>
+    <div class="side-foot"><span>입력한 내용과 체크는 이 기기의 이 브라우저에 저장됩니다.</span><span class="live-only roomchip" id="room-chip" hidden>강의 코드 <b></b> · <button type="button" class="linkbtn" id="room-leave">다른 코드로</button></span><a href="#teacher" class="live-only" hidden id="teacher-link">강사용 화면</a></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <div class="main">
@@ -426,6 +450,22 @@ body.live .views{padding-bottom:110px}
       <div class="nowbar" id="nowbar" hidden><span class="dot" aria-hidden="true"></span><span>지금 진행</span><b id="now-t"></b><a class="btn sm" id="now-go" href="#home">이동</a></div>
     </div>
     <div class="views" id="views"></div>
+  </div>
+</div>
+
+<div class="gate" id="gate" hidden>
+  <div class="gate-box">
+    <div class="brand"><b>바이브코딩 실습실</b><small>특성화고 교원 연수 · 3차시</small></div>
+    <h1>강의 코드를 입력하세요</h1>
+    <p class="note">강사가 알려 준 코드를 넣으면 실습 페이지가 열려요. 대소문자는 상관없어요.</p>
+    <form id="gate-form" class="gate-form" novalidate>
+      <label class="sr" for="gate-code">강의 코드</label>
+      <input id="gate-code" class="gate-in" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="예: K7MP2Q">
+      <button type="submit" class="btn primary" id="gate-go">들어가기</button>
+    </form>
+    <p class="errline" id="gate-err" role="alert"></p>
+    <button type="button" class="btn" id="gate-offline" hidden>자료만 보기</button>
+    <a class="note" href="#teacher">강사용 화면</a>
   </div>
 </div>
 
@@ -479,7 +519,6 @@ body.live .views{padding-bottom:110px}
 <script>
 /* ---------- 설정: 깃허브 페이지에서만 실시간 기능이 켜집니다 ---------- */
 const CFG={
-  room:'vibe-20261203',
   liveHosts:['ssophiee-915.github.io','localhost','127.0.0.1'],
   adminEmail:'admin@26vibecoding.com',
   firebase:{
@@ -868,27 +907,45 @@ backup:()=>vwrap('backup',`${head(['함께 쓰기'],'입력 백업과 초기화'
   <div class="panel"><h3>처음부터 다시</h3><p class="note">다른 사람에게 이 컴퓨터를 넘길 때 씁니다.</p><div class="btn-row"><button type="button" class="btn" id="bk-reset">모든 입력 지우기</button></div></div>
  </div>`),
 
-teacher:()=>vwrap('teacher',`${head(['강사용'],'강사용 화면','공지를 보내고, 지금 진행 중인 단계를 표시하고, 도움 요청과 실습 진행을 실시간으로 봅니다.')}
+teacher:()=>vwrap('teacher',`${head(['강사용'],'강사용 화면','강의 코드를 만들어 나눠 주고, 공지·지금 진행·도움 요청·실습 진행을 실시간으로 봅니다. 기수마다 코드를 새로 만들면 기록이 따로 쌓여요.')}
  <div class="vmain">
   <div class="panel live-off"><p>강사용 화면은 연수 페이지 주소(깃허브)에서 열었을 때 쓸 수 있어요.</p></div>
   <form class="panel live-only" hidden id="t-login" novalidate style="max-width:420px">
-   <h3>강사 로그인</h3><p class="note">연수용으로 새로 만든 핀번호를 쓰세요.</p>
+   <h3>강사 로그인</h3><p class="note">연수용으로 만든 핀번호를 쓰세요.</p>
    <input type="text" name="username" autocomplete="username" hidden value="">
    <label class="fld" for="t-pin">핀번호<input class="pin" id="t-pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="● ● ● ● ● ●"></label>
    <p class="errline" id="t-err" role="alert"></p>
    <div class="btn-row"><button type="submit" class="btn primary">${ic('shield')}로그인</button></div>
   </form>
-  <div id="t-dash" hidden class="tgrid">
-   <div class="tcol">
-    <div class="panel"><div class="bignum"><b id="t-wait">0</b><span>명이 도움을 기다려요</span></div><div class="btn-row"><label class="note" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="t-sound" checked> 새 요청 알림음</label></div><ul class="hlist" id="t-help"></ul><details class="past-box"><summary id="t-past-sum">지난 요청</summary><ul class="hlist" id="t-past"></ul></details></div>
-    <div class="panel"><h3>실습 진행 현황</h3><p class="note">연수생이 ‘이 실습 다 했어요’를 누른 수예요. 참여 <b id="t-people">0</b>명</p><div class="prog" id="t-prog"></div></div>
-    <div class="panel"><h3>작품 공유</h3><ul class="hlist" id="t-gal"></ul></div>
+  <div id="t-dash" hidden class="tdash">
+   <div class="panel">
+    <h3>강의 코드</h3>
+    <div id="t-roomcur" class="roomcur"></div>
+    <div class="newroom">
+     <p class="sub">새 강의 코드 만들기</p>
+     <div class="pc-fields">
+      <label class="fld" for="t-rlabel">강의 이름 (강사만 보여요)<input id="t-rlabel" maxlength="60" autocomplete="off" placeholder="예: 12.3 고흥산과고 연수"></label>
+      <label class="fld" for="t-rcode">코드 (영문·숫자 4~12자)<input id="t-rcode" class="code-in" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+     </div>
+     <div class="btn-row"><button type="button" class="btn sm" id="t-rnew">새로 뽑기</button><button type="button" class="btn sm primary" id="t-rmake">이 코드로 만들기</button></div>
+     <p class="errline" id="t-rerr" role="alert"></p>
+     <p class="note">자동으로 뽑은 6자리 코드는 짐작하기 어려워요. 직접 정한 쉬운 코드(예: SANGWA)는 외우기 쉽지만 남이 맞힐 수도 있어요.</p>
+    </div>
+    <details class="past-box"><summary>만든 강의 코드 목록</summary><ul class="hlist" id="t-rooms"></ul></details>
    </div>
-   <div class="tcol">
-    <div class="panel"><h3>공지 보내기</h3><label class="fld" for="t-notice">공지 내용 (연수생 화면 위쪽에 고정돼요)<textarea id="t-notice" rows="3" maxlength="400"></textarea></label><div class="ideas" id="t-presets"></div><div class="btn-row"><button type="button" class="btn primary" id="t-send">${ic('mega')}공지 보내기</button><button type="button" class="btn" id="t-clear">공지 내리기</button></div><p class="note" id="t-cur"></p></div>
-    <div class="panel"><h3>지금 진행 중</h3><p class="note">고르면 연수생 화면 위쪽에 ‘지금 진행’과 이동 버튼이 떠요.</p><div class="nowpick" id="t-now"></div></div>
-    <div class="panel"><h3>진행 메모</h3><p class="note" id="t-notes-h">‘지금 진행 중’을 고르면 그 단계의 슬라이드 메모가 보여요.</p><ul class="notes" id="t-notes"></ul></div>
-    <div class="panel"><h3>정리</h3><div class="btn-row"><button type="button" class="btn sm" id="t-clean">해결된 요청 지우기</button><button type="button" class="btn sm" id="t-reset">연수 기록 모두 지우기</button><button type="button" class="btn sm" id="t-logout">로그아웃</button></div></div>
+   <p class="empty" id="t-noroom">강의 코드를 만들거나 목록에서 고르면 공지·도움 요청 화면이 열려요.</p>
+   <div id="t-work" class="tgrid" hidden>
+    <div class="tcol">
+     <div class="panel"><div class="bignum"><b id="t-wait">0</b><span>명이 도움을 기다려요</span></div><div class="btn-row"><label class="note" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="t-sound" checked> 새 요청 알림음</label></div><ul class="hlist" id="t-help"></ul><details class="past-box"><summary id="t-past-sum">지난 요청</summary><ul class="hlist" id="t-past"></ul></details></div>
+     <div class="panel"><h3>실습 진행 현황</h3><p class="note">연수생이 ‘이 실습 다 했어요’를 누른 수예요. 참여 <b id="t-people">0</b>명</p><div class="prog" id="t-prog"></div></div>
+     <div class="panel"><h3>작품 공유</h3><ul class="hlist" id="t-gal"></ul></div>
+    </div>
+    <div class="tcol">
+     <div class="panel"><h3>공지 보내기</h3><label class="fld" for="t-notice">공지 내용 (연수생 화면 위쪽에 고정돼요)<textarea id="t-notice" rows="3" maxlength="400"></textarea></label><div class="ideas" id="t-presets"></div><div class="btn-row"><button type="button" class="btn primary" id="t-send">${ic('mega')}공지 보내기</button><button type="button" class="btn" id="t-clear">공지 내리기</button></div><p class="note" id="t-cur"></p></div>
+     <div class="panel"><h3>지금 진행 중</h3><p class="note">고르면 연수생 화면 위쪽에 ‘지금 진행’과 이동 버튼이 떠요.</p><div class="nowpick" id="t-now"></div></div>
+     <div class="panel"><h3>진행 메모</h3><p class="note" id="t-notes-h">‘지금 진행 중’을 고르면 그 단계의 슬라이드 메모가 보여요.</p><ul class="notes" id="t-notes"></ul></div>
+     <div class="panel"><h3>정리</h3><div class="btn-row"><button type="button" class="btn sm" id="t-clean">해결된 요청 지우기</button><button type="button" class="btn sm" id="t-reset">이 코드 기록 지우기</button><button type="button" class="btn sm" id="t-delroom">이 코드 삭제</button><button type="button" class="btn sm" id="t-logout">로그아웃</button></div></div>
+    </div>
    </div>
   </div>
  </div>`)
@@ -925,7 +982,7 @@ function show(){
   document.body.classList.remove('drawer');
   document.getElementById('menu-btn').setAttribute('aria-expanded','false');
   window.scrollTo(0,0);
-  renderNow();
+  renderNow();paintGate();paintFab();
   if(id==='teacher')renderTeacher();
 }
 let baseTitle='바이브코딩 실습실',titleCount=0;
@@ -1016,43 +1073,104 @@ document.getElementById('bk-reset').addEventListener('click',()=>askConfirm('모
 }));
 
 /* =====================================================================
-   실시간 기능 (깃허브 페이지에서만): 공지 · 지금 진행 · 도움 요청 · 진행 현황 · 작품 공유
+   실시간 기능 (깃허브 페이지에서만): 강의 코드 · 공지 · 지금 진행 · 도움 요청 · 진행 현황 · 작품 공유
    ===================================================================== */
-let API=null,isAdmin=false,ROOM={},HELP=[],PEOPLE=[],WORKS=[],myHelp=null,unsub=[];
+const LIVE_MODE=!!window.__VIBE_MOCK||CFG.liveHosts.includes(location.hostname);
+let API=null,isAdmin=false,joined=false,offlineOK=false,roomClosed=false;
+let ROOM={},WORKS=[],myHelp=null,tSubs=[];
+let AROOM={},HELP=[],PEOPLE=[],AWORKS=[],ROOMS=[],aSubs=[],roomsUnsub=null;
+const CODE_CHARS='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const normCode=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const validCode=c=>/^[A-Z0-9]{4,12}$/.test(c);
+const newCode=()=>{const a=new Uint32Array(6);crypto.getRandomValues(a);return Array.from(a,n=>CODE_CHARS[n%CODE_CHARS.length]).join('')};
+const inviteUrl=c=>location.origin+location.pathname+'?code='+c;
 const fmtTime=(d)=>d?d.toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'}):'';
+const fmtDate=(d)=>d?d.toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'})+' '+fmtTime(d):'';
 const toDate=(t)=>t&&typeof t.toDate==='function'?t.toDate():(t instanceof Date?t:null);
 const ago=(d)=>{if(!d)return '방금';const m=Math.floor((Date.now()-d.getTime())/60000);return m<1?'방금':m<60?`${m}분 전`:`${Math.floor(m/60)}시간 전`};
+const offAll=(arr)=>{arr.forEach(f=>{try{f&&f()}catch(x){}});arr.length=0};
 function setLive(on){
   document.body.classList.toggle('live',on);
   document.querySelectorAll('.live-only').forEach(e=>{e.hidden=!on});
   document.querySelectorAll('.live-off').forEach(e=>{e.hidden=on});
+  paintLiveBits();
 }
 function chip(state,text){const c=document.getElementById('livechip');c.className='livechip live-only'+(state?' '+state:'');c.querySelector('span').textContent=text}
+const canWrite=()=>!!(API&&joined&&!roomClosed);
+function paintLiveBits(){
+  const w=canWrite();
+  document.querySelectorAll('[data-done]').forEach(b=>{b.hidden=!w;const n=b.nextElementSibling;if(n&&n.classList.contains('note'))n.hidden=!w});
+  const gf=document.getElementById('g-form');if(gf)gf.hidden=!w;
+  const rc=document.getElementById('room-chip');if(rc){rc.hidden=!(API&&joined);rc.querySelector('b').textContent=S.room||''}
+  paintFab();
+}
+
+/* 강의 코드 입장 화면 */
+const gate=document.getElementById('gate');
+function paintGate(){
+  const on=LIVE_MODE&&!joined&&!offlineOK&&curView!=='teacher';
+  gate.hidden=!on;document.body.classList.toggle('gated',on);
+}
+function gateBusy(b){document.getElementById('gate-go').disabled=b;document.getElementById('gate-go').textContent=b?'확인 중…':'들어가기'}
+async function tryJoin(raw,quiet){
+  const code=normCode(raw),err=document.getElementById('gate-err');
+  if(!validCode(code)){if(!quiet)err.textContent='코드는 영문과 숫자 4~12자예요.';return false}
+  if(!API){err.textContent='아직 연결 중이에요. 잠시 뒤 다시 눌러 주세요.';return false}
+  err.textContent='';gateBusy(true);
+  let r=null;
+  try{r=await API.getRoom(code)}catch(x){gateBusy(false);err.textContent='연결이 안 돼요. 인터넷 연결을 확인하고 다시 눌러 주세요.';return false}
+  gateBusy(false);
+  if(!r){if(quiet)forgetRoom();else err.textContent='이 코드를 찾을 수 없어요. 강사가 알려 준 코드를 다시 확인해 주세요.';return false}
+  if(r.open!==true&&!(quiet&&S.room===code)){err.textContent='이 강의 코드는 닫혔어요. 강사에게 새 코드를 받아 주세요.';return false}
+  if(S.room!==code){S.done={};S.helpId=''}
+  S.room=code;save();joined=true;
+  if(location.search)history.replaceState(null,'',location.pathname+location.hash);
+  startTrainee(code);paintGate();
+  if(!quiet)toast('강의에 들어왔어요');
+  return true;
+}
+document.getElementById('gate-form').addEventListener('submit',e=>{e.preventDefault();tryJoin(document.getElementById('gate-code').value,false)});
+document.getElementById('gate-code').addEventListener('input',e=>{const v=normCode(e.target.value);if(v!==e.target.value)e.target.value=v});
+document.getElementById('gate-offline').addEventListener('click',()=>{offlineOK=true;setLive(false);paintGate()});
+function startTrainee(code){
+  offAll(tSubs);
+  tSubs.push(API.watchRoom(code,r=>{ROOM=r||{};roomClosed=!r||r.open!==true;renderRoom();paintLiveBits()}));
+  tSubs.push(API.watchGallery(code,list=>{WORKS=list;renderWorks()}));
+  watchMine();paintDone();paintLiveBits();
+}
+function forgetRoom(){
+  offAll(tSubs);if(mineUnsub){mineUnsub();mineUnsub=null}
+  S.room='';S.helpId='';save();joined=false;roomClosed=false;ROOM={};WORKS=[];myHelp=null;
+  renderRoom();renderWorks();paintLiveBits();paintGate();
+}
+document.getElementById('room-leave').addEventListener('click',()=>askConfirm('다른 강의 코드로 들어갈까요?','지금 강의에서 나가 코드 입력 화면으로 돌아갑니다. 빈칸에 쓴 내용과 체크는 그대로 남아요.','코드 다시 입력',()=>{forgetRoom();document.getElementById('gate-code').value='';setTimeout(()=>document.getElementById('gate-code').focus(),50)}));
 
 /* 공지·지금 진행 (연수생 화면) */
+let seenOnce=false;
 function renderRoom(){
   const n=document.getElementById('notice'),strip=document.getElementById('strip');
-  const text=String(ROOM.notice||'').trim();
+  const closedNote=joined&&roomClosed;
+  const text=closedNote?'이 강의 코드는 닫혔어요. 자료는 계속 볼 수 있어요.':String(ROOM.notice||'').trim();
   n.hidden=!text;
   if(text){
     document.getElementById('n-text').textContent=text;
-    document.getElementById('n-meta').textContent='강사 공지 · '+fmtTime(toDate(ROOM.noticeAt));
-    const folded=S.fold===ROOM.noticeId;n.classList.toggle('fold',folded);
+    document.getElementById('n-meta').textContent=closedNote?'강의 종료':'강사 공지 · '+fmtTime(toDate(ROOM.noticeAt));
+    const folded=!closedNote&&S.fold===ROOM.noticeId;n.classList.toggle('fold',folded);
+    document.getElementById('n-fold').hidden=closedNote;
     document.getElementById('n-fold').textContent=folded?'펼치기':'접기';
-    if(ROOM.noticeId&&S.seenNotice!==ROOM.noticeId){S.seenNotice=ROOM.noticeId;save();if(seenOnce){n.classList.remove('flash');void n.offsetWidth;n.classList.add('flash');toast('새 공지가 올라왔어요')}}
+    if(!closedNote&&ROOM.noticeId&&S.seenNotice!==ROOM.noticeId){S.seenNotice=ROOM.noticeId;save();if(seenOnce){n.classList.remove('flash');void n.offsetWidth;n.classList.add('flash');toast('새 공지가 올라왔어요')}}
   }
   seenOnce=true;
   renderNow();
-  strip.hidden=!text&&!(ROOM.now&&TITLE[ROOM.now]);
+  strip.hidden=!text&&!(!roomClosed&&ROOM.now&&TITLE[ROOM.now]);
   setBarH();
 }
-let seenOnce=false;
 function renderNow(){
   const nb=document.getElementById('nowbar');if(!nb)return;
-  const now=ROOM.now&&TITLE[ROOM.now]?ROOM.now:'';
+  const now=joined&&!roomClosed&&ROOM.now&&TITLE[ROOM.now]?ROOM.now:'';
   nb.hidden=!now||!API;
   document.querySelectorAll('[data-now]').forEach(s=>{s.hidden=!API||s.dataset.now!==now});
-  if(now){document.getElementById('now-t').textContent=TITLE[now];const go=document.getElementById('now-go');go.href='#'+now;go.hidden=curView===now;}
+  if(now){document.getElementById('now-t').textContent=TITLE[now];const go=document.getElementById('now-go');go.href='#'+now;go.hidden=curView===now}
 }
 document.getElementById('n-fold').addEventListener('click',()=>{S.fold=S.fold===ROOM.noticeId?'':ROOM.noticeId;save();renderRoom()});
 
@@ -1065,18 +1183,18 @@ function paintFab(){
   const st=myHelp&&['open','going'].includes(myHelp.status)?myHelp.status:'';
   fab.classList.toggle('wait',st==='open');fab.classList.toggle('going',st==='going');
   document.getElementById('fab-t').textContent=st==='open'?'요청 중 · 확인 대기':st==='going'?'강사님이 가고 있어요':'도움 요청';
-  fab.hidden=!API||curView==='teacher';
+  fab.hidden=!canWrite()||curView==='teacher';
   const form=document.getElementById('help-form'),stat=document.getElementById('help-status');
   form.hidden=!!st;stat.hidden=!st;
   if(st){document.getElementById('hs-t').textContent=st==='open'?'요청을 보냈어요':'강사님이 가고 있어요';document.getElementById('hs-d').textContent=(TITLE[myHelp.view]||'')+' · '+(myHelp.kind||'')+(myHelp.msg?' · '+myHelp.msg:'')}
 }
 fab.addEventListener('click',()=>{
   document.getElementById('h-name').value=val('name');
-  if(IDS.includes(curView)&&hView.querySelector(`option[value="${curView}"]`))hView.value=curView;
+  if(hView.querySelector(`option[value="${curView}"]`))hView.value=curView;
   document.getElementById('h-err').textContent='';paintFab();openModal('m-help');
 });
 document.getElementById('help-form').addEventListener('submit',async e=>{
-  e.preventDefault();if(!API)return;
+  e.preventDefault();if(!canWrite())return;
   const name=document.getElementById('h-name').value.trim().slice(0,30),msg=document.getElementById('h-msg').value.trim().slice(0,200);
   const kind=(document.querySelector('input[name="h-kind"]:checked')||{}).value||'기타';
   const err=document.getElementById('h-err');
@@ -1084,21 +1202,21 @@ document.getElementById('help-form').addEventListener('submit',async e=>{
   if(name!==val('name'))setField('name',name,true);
   const btn=document.getElementById('h-send');btn.disabled=true;err.textContent='';
   try{
-    const id=await API.addHelp({name,view:hView.value,kind,msg,cid:S.cid});
+    const id=await API.addHelp(S.room,{name,view:hView.value,kind,msg,cid:S.cid});
     S.helpId=id;save();watchMine();document.getElementById('h-msg').value='';toast('도움 요청을 보냈어요');closeModals();
   }catch(x){err.textContent='보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'}
   btn.disabled=false;
 });
 document.getElementById('hs-cancel').addEventListener('click',async()=>{
   if(!API||!S.helpId)return;
-  try{await API.setHelp(S.helpId,'cancel');}catch(x){}
+  try{await API.setHelp(S.room,S.helpId,'cancel')}catch(x){}
   S.helpId='';save();myHelp=null;paintFab();closeModals();toast('요청을 취소했어요');
 });
 let mineUnsub=null;
 function watchMine(){
   if(mineUnsub){mineUnsub();mineUnsub=null}
-  if(!API||!S.helpId){myHelp=null;paintFab();return}
-  mineUnsub=API.watchHelp(S.helpId,h=>{
+  if(!API||!joined||!S.helpId){myHelp=null;paintFab();return}
+  mineUnsub=API.watchHelp(S.room,S.helpId,h=>{
     const prev=myHelp&&myHelp.status;myHelp=h;
     if(!h||h.status==='done'||h.status==='cancel'){
       if(h&&h.status==='done'&&prev&&prev!=='done')toast('강사님이 해결됨으로 표시했어요');
@@ -1111,48 +1229,63 @@ function watchMine(){
 /* 실습 다 했어요 */
 function paintDone(){document.querySelectorAll('[data-done]').forEach(b=>{const on=!!S.done[b.dataset.done];b.setAttribute('aria-pressed',String(on));b.lastChild.textContent=on?'다 했어요 표시됨':'이 실습 다 했어요'})}
 async function toggleDone(id){
-  if(!API)return;
+  if(!canWrite())return;
   const next={...S.done};if(next[id])delete next[id];else next[id]=true;
-  try{await API.savePerson(S.cid,{name:val('name').slice(0,30),done:next});S.done=next;save();paintDone();toast(next[id]?'강사 화면에 ‘다 했어요’로 표시했어요':'표시를 취소했어요')}
+  try{await API.savePerson(S.room,S.cid,{name:val('name').slice(0,30),done:next});S.done=next;save();paintDone();toast(next[id]?'강사 화면에 ‘다 했어요’로 표시했어요':'표시를 취소했어요')}
   catch(x){toast('표시하지 못했어요. 잠시 뒤 다시 눌러 주세요')}
 }
 
 /* 작품 공유 */
 function renderWorks(){
   const list=document.getElementById('gal-list');if(!list)return;
-  list.innerHTML=WORKS.map(w=>`<article class="work"><b>${esc(w.title)}</b><span class="meta">${esc(w.name)} · ${esc(w.tool)} · ${fmtTime(toDate(w.at))}</span><div class="btn-row"><a class="btn sm primary" href="${esc(w.url)}" target="_blank" rel="noopener noreferrer">${ic('link')}열기</a>${isAdmin?`<button type="button" class="btn sm" data-delwork="${esc(w.id)}">삭제</button>`:''}</div></article>`).join('');
+  list.innerHTML=WORKS.map(w=>`<article class="work"><b>${esc(w.title)}</b><span class="meta">${esc(w.name)} · ${esc(w.tool)} · ${fmtTime(toDate(w.at))}</span><div class="btn-row"><a class="btn sm primary" href="${esc(w.url)}" target="_blank" rel="noopener noreferrer">${ic('link')}열기</a>${isAdmin?`<button type="button" class="btn sm" data-delwork="${esc(w.id)}" data-room="${esc(S.room)}">삭제</button>`:''}</div></article>`).join('');
   document.getElementById('gal-empty').hidden=WORKS.length>0;
-  renderTeacherGal();
 }
 document.getElementById('g-form').addEventListener('submit',async e=>{
-  e.preventDefault();if(!API)return;
+  e.preventDefault();if(!canWrite())return;
   const err=document.getElementById('g-err'),title=document.getElementById('g-title').value.trim().slice(0,60),name=document.getElementById('g-name').value.trim().slice(0,30),url=document.getElementById('g-url').value.trim(),tool=document.getElementById('g-tool').value;
   let ok=false;try{const u=new URL(url);ok=u.protocol==='https:'&&url.length<=400}catch(x){}
   if(!title){err.textContent='앱 이름을 적어 주세요.';return}
   if(!name){err.textContent='만든 사람을 적어 주세요.';return}
   if(!ok){err.textContent='https://로 시작하는 공유 링크를 붙여 넣어 주세요.';return}
   err.textContent='';
-  try{await API.addWork({title,name,url,tool,cid:S.cid});document.getElementById('g-title').value='';document.getElementById('g-url').value='';toast('작품을 올렸어요')}
+  try{await API.addWork(S.room,{title,name,url,tool,cid:S.cid});document.getElementById('g-title').value='';document.getElementById('g-url').value='';toast('작품을 올렸어요')}
   catch(x){err.textContent='올리지 못했어요. 링크 형식을 확인하고 다시 눌러 주세요.'}
 });
-document.addEventListener('click',e=>{const d=e.target.closest('[data-delwork]');if(d&&isAdmin&&API){askConfirm('이 작품을 목록에서 지울까요?','연수생 화면의 작품 공유 목록에서도 사라집니다.','지우기',()=>API.delWork(d.dataset.delwork).catch(()=>toast('지우지 못했어요')))}});
+document.addEventListener('click',e=>{const d=e.target.closest('[data-delwork]');if(d&&isAdmin&&API){askConfirm('이 작품을 목록에서 지울까요?','연수생 화면의 작품 공유 목록에서도 사라집니다.','지우기',()=>API.delWork(d.dataset.room,d.dataset.delwork).catch(()=>toast('지우지 못했어요')))}});
 
 /* ---------- 강사용 ---------- */
 const nowIds=IDS.filter(id=>!['gallery','terms','backup','teacher'].includes(id));
 document.getElementById('t-presets').innerHTML=PRESETS.map((p,i)=>`<button type="button" data-preset="${i}">${esc(p)}</button>`).join('');
 document.getElementById('t-presets').addEventListener('click',e=>{const b=e.target.closest('[data-preset]');if(b){const t=document.getElementById('t-notice');t.value=PRESETS[Number(b.dataset.preset)];t.focus()}});
+const rcodeIn=document.getElementById('t-rcode');
+rcodeIn.value=newCode();
+rcodeIn.addEventListener('input',()=>{const v=normCode(rcodeIn.value);if(v!==rcodeIn.value)rcodeIn.value=v});
 function renderTeacher(){
   const login=document.getElementById('t-login'),dash=document.getElementById('t-dash');
   if(!API){login.hidden=true;dash.hidden=true;return}
   login.hidden=isAdmin;dash.hidden=!isAdmin;
   if(!isAdmin)return;
-  renderTeacherRoom();renderHelpList();renderProg();renderTeacherGal();
+  const has=!!(S.adminRoom&&AROOM&&AROOM.open!==undefined);
+  document.getElementById('t-work').hidden=!has;document.getElementById('t-noroom').hidden=has;
+  renderRooms();renderTeacherRoom();renderHelpList();renderProg();renderTeacherGal();
+}
+function renderRooms(){
+  if(!isAdmin)return;
+  const cur=S.adminRoom,el=document.getElementById('t-roomcur');
+  if(cur&&AROOM&&AROOM.open!==undefined){
+    const open=AROOM.open===true,url=inviteUrl(cur);
+    el.innerHTML=`<div class="roomcode"><span class="note">지금 관리 중인 강의 코드</span><b class="code">${esc(cur)}</b><span class="note">${esc(AROOM.label||'이름 없음')} · <span class="chip">${open?'열림 · 입장 가능':'닫힘 · 새로 입장 불가'}</span></span></div>
+     <div class="btn-row"><button type="button" class="btn primary sm" data-rbig>${ic('expand')}코드 크게 띄우기</button><button type="button" class="btn sm" data-rlink>${ic('copy')}입장 주소 복사</button><button type="button" class="btn sm" data-rtoggle>${open?'코드 닫기':'다시 열기'}</button></div>
+     <p class="note">입장 주소(코드 자동 입력): <a href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a></p>`;
+  }else el.innerHTML='<p class="note">아직 고른 강의 코드가 없어요. 아래에서 새로 만들거나 목록에서 고르세요.</p>';
+  document.getElementById('t-rooms').innerHTML=ROOMS.length?ROOMS.map(r=>`<li class="hreq${r.id===cur?' st-going':''}"><div><div class="who"><b class="code-s">${esc(r.id)}</b><span class="chip">${r.open===true?'열림':'닫힘'}</span>${r.id===cur?'<span class="chip">관리 중</span>':''}</div><p>${esc(r.label||'이름 없음')} · ${fmtDate(toDate(r.createdAt))}</p></div><div class="hside">${r.id===cur?'':`<button type="button" class="btn sm" data-rpick="${esc(r.id)}">관리하기</button>`}</div></li>`).join(''):'<li class="empty">만든 강의 코드가 없어요.</li>';
 }
 function renderTeacherRoom(){
   if(!isAdmin)return;
-  const text=String(ROOM.notice||'').trim();
-  document.getElementById('t-cur').textContent=text?`지금 공지 (${fmtTime(toDate(ROOM.noticeAt))}): ${text}`:'지금 올라간 공지가 없어요.';
-  const now=ROOM.now||'';
+  const text=String(AROOM.notice||'').trim();
+  document.getElementById('t-cur').textContent=text?`지금 공지 (${fmtTime(toDate(AROOM.noticeAt))}): ${text}`:'지금 올라간 공지가 없어요.';
+  const now=AROOM.now||'';
   document.getElementById('t-now').innerHTML=[['','표시 안 함'],...nowIds.map(id=>[id,TITLE[id]])].map(x=>`<button type="button" data-setnow="${x[0]}" aria-pressed="${x[0]===now}">${esc(x[1])}</button>`).join('');
   const notes=NOTES[now]||[];
   document.getElementById('t-notes-h').textContent=now?`${TITLE[now]} · 슬라이드 메모`:'‘지금 진행 중’을 고르면 그 단계의 슬라이드 메모가 보여요.';
@@ -1181,22 +1314,60 @@ function renderProg(){
 }
 function renderTeacherGal(){
   if(!isAdmin)return;const el=document.getElementById('t-gal');if(!el)return;
-  el.innerHTML=WORKS.length?WORKS.map(w=>`<li class="hreq"><div><div class="who"><b>${esc(w.title)}</b><span class="chip">${esc(w.tool)}</span></div><p>${esc(w.name)} · <a href="${esc(w.url)}" target="_blank" rel="noopener noreferrer">링크 열기</a></p></div><div class="hside"><span class="ago">${fmtTime(toDate(w.at))}</span><button type="button" class="btn sm" data-delwork="${esc(w.id)}">삭제</button></div></li>`).join(''):'<li class="empty">아직 올라온 작품이 없어요.</li>';
+  el.innerHTML=AWORKS.length?AWORKS.map(w=>`<li class="hreq"><div><div class="who"><b>${esc(w.title)}</b><span class="chip">${esc(w.tool)}</span></div><p>${esc(w.name)} · <a href="${esc(w.url)}" target="_blank" rel="noopener noreferrer">링크 열기</a></p></div><div class="hside"><span class="ago">${fmtTime(toDate(w.at))}</span><button type="button" class="btn sm" data-delwork="${esc(w.id)}" data-room="${esc(S.adminRoom)}">삭제</button></div></li>`).join(''):'<li class="empty">아직 올라온 작품이 없어요.</li>';
 }
+let seenHelp=null;
+function startAdmin(code){
+  offAll(aSubs);HELP=[];PEOPLE=[];AWORKS=[];AROOM={};seenHelp=null;
+  S.adminRoom=code;save();
+  aSubs.push(API.watchRoom(code,r=>{
+    if(!r){AROOM={};if(S.adminRoom===code){S.adminRoom='';save();offAll(aSubs)}renderTeacher();return}
+    AROOM=r;renderTeacher();
+  }));
+  aSubs.push(API.watchHelpList(code,list=>{
+    if(seenHelp){const fresh=list.filter(h=>h.status==='open'&&!seenHelp.has(h.id));if(fresh.length){beep();toast(`도움 요청: ${fresh.map(h=>h.name||'이름 없음').join(', ')}`)}}
+    seenHelp=new Set(list.map(h=>h.id));HELP=list;renderHelpList();
+  }));
+  aSubs.push(API.watchPeople(code,list=>{PEOPLE=list;renderProg()}));
+  aSubs.push(API.watchGallery(code,list=>{AWORKS=list;renderTeacherGal()}));
+  renderTeacher();
+}
+function stopAdmin(){offAll(aSubs);if(roomsUnsub){roomsUnsub();roomsUnsub=null}HELP=[];PEOPLE=[];AWORKS=[];AROOM={};ROOMS=[];seenHelp=null}
 document.getElementById('t-dash').addEventListener('click',e=>{
   if(!API||!isAdmin)return;
-  const hs=e.target.closest('[data-hs]');if(hs){API.setHelp(hs.dataset.id,hs.dataset.hs).catch(()=>toast('바꾸지 못했어요'));return}
-  const hd=e.target.closest('[data-hdel]');if(hd){API.delHelp(hd.dataset.hdel).catch(()=>toast('지우지 못했어요'));return}
-  const sn=e.target.closest('[data-setnow]');if(sn){API.setRoom({now:sn.dataset.setnow}).then(()=>toast(sn.dataset.setnow?'지금 진행을 표시했어요':'지금 진행 표시를 껐어요')).catch(()=>toast('바꾸지 못했어요'));return}
+  const room=S.adminRoom;
+  const hs=e.target.closest('[data-hs]');if(hs){API.setHelp(room,hs.dataset.id,hs.dataset.hs).catch(()=>toast('바꾸지 못했어요'));return}
+  const hd=e.target.closest('[data-hdel]');if(hd){API.delHelp(room,hd.dataset.hdel).catch(()=>toast('지우지 못했어요'));return}
+  const sn=e.target.closest('[data-setnow]');if(sn){API.saveRoom(room,{now:sn.dataset.setnow}).then(()=>toast(sn.dataset.setnow?'지금 진행을 표시했어요':'지금 진행 표시를 껐어요')).catch(()=>toast('바꾸지 못했어요'));return}
+  const rp=e.target.closest('[data-rpick]');if(rp){startAdmin(rp.dataset.rpick);toast(`${rp.dataset.rpick} 코드를 관리해요`);return}
+  if(e.target.closest('[data-rbig]')){P.__code={label:'강의 코드'+(AROOM.label?' · '+AROOM.label:''),text:`${room}\n\n${inviteUrl(room)}`};bigId='__code';document.getElementById('big-title').textContent=P.__code.label;document.getElementById('big-text').innerHTML=`<span class="code-big">${esc(room)}</span>\n<span class="code-url">${esc(inviteUrl(room))}</span>`;openModal('m-big');return}
+  if(e.target.closest('[data-rlink]')){copyText(inviteUrl(room),e.target.closest('[data-rlink]'));return}
+  if(e.target.closest('[data-rtoggle]')){const open=AROOM.open===true;const go=()=>API.saveRoom(room,{open:!open}).then(()=>toast(open?'코드를 닫았어요. 새로 들어올 수 없어요':'코드를 다시 열었어요')).catch(()=>toast('바꾸지 못했어요'));if(open)askConfirm('이 강의 코드를 닫을까요?','닫으면 새로 들어올 수 없고, 도움 요청·다 했어요·작품 공유도 멈춥니다. 이미 들어온 연수생은 자료를 계속 볼 수 있어요. 언제든 다시 열 수 있어요.','코드 닫기',go);else go();return}
+});
+document.getElementById('t-rnew').addEventListener('click',()=>{rcodeIn.value=newCode()});
+document.getElementById('t-rmake').addEventListener('click',async()=>{
+  const code=normCode(rcodeIn.value),label=document.getElementById('t-rlabel').value.trim().slice(0,60),err=document.getElementById('t-rerr');
+  if(!validCode(code)){err.textContent='코드는 영문 대문자와 숫자 4~12자로 적어 주세요.';return}
+  err.textContent='';
+  try{
+    if(await API.getRoom(code)){err.textContent='이미 있는 코드예요. 새로 뽑기를 눌러 주세요.';return}
+    await API.createRoom(code,{open:true,label,createdAt:'now',notice:'',noticeId:'',now:''});
+    document.getElementById('t-rlabel').value='';rcodeIn.value=newCode();
+    startAdmin(code);toast(`강의 코드 ${code}를 만들었어요`);
+  }catch(x){err.textContent='만들지 못했어요. 규칙을 게시했는지 확인해 주세요.'}
 });
 document.getElementById('t-send').addEventListener('click',()=>{
   const t=document.getElementById('t-notice').value.trim().slice(0,400);if(!t){toast('공지 내용을 적어 주세요');return}
-  API.setRoom({notice:t,noticeId:'n'+Date.now().toString(36),noticeAt:'now'}).then(()=>{toast('공지를 보냈어요');document.getElementById('t-notice').value=''}).catch(()=>toast('보내지 못했어요'));
+  API.saveRoom(S.adminRoom,{notice:t,noticeId:'n'+Date.now().toString(36),noticeAt:'now'}).then(()=>{toast('공지를 보냈어요');document.getElementById('t-notice').value=''}).catch(()=>toast('보내지 못했어요'));
 });
-document.getElementById('t-clear').addEventListener('click',()=>API.setRoom({notice:'',noticeId:''}).then(()=>toast('공지를 내렸어요')).catch(()=>toast('내리지 못했어요')));
-document.getElementById('t-clean').addEventListener('click',()=>{const ids=HELP.filter(h=>h.status==='done'||h.status==='cancel').map(h=>h.id);Promise.all(ids.map(id=>API.delHelp(id))).then(()=>toast(`해결된 요청 ${ids.length}개를 지웠어요`)).catch(()=>toast('일부를 지우지 못했어요'))});
-document.getElementById('t-reset').addEventListener('click',()=>askConfirm('연수 기록을 모두 지울까요?','도움 요청, 실습 진행 현황, 작품 공유 목록, 공지가 모두 지워집니다. 다음 연수를 시작하기 전에 쓰세요. 되돌릴 수 없어요.','모두 지우기',()=>{
-  Promise.all([...HELP.map(h=>API.delHelp(h.id)),...PEOPLE.map(p=>API.delPerson(p.id)),...WORKS.map(w=>API.delWork(w.id)),API.setRoom({notice:'',noticeId:'',now:''})]).then(()=>toast('연수 기록을 지웠어요')).catch(()=>toast('일부를 지우지 못했어요'));
+document.getElementById('t-clear').addEventListener('click',()=>API.saveRoom(S.adminRoom,{notice:'',noticeId:''}).then(()=>toast('공지를 내렸어요')).catch(()=>toast('내리지 못했어요')));
+document.getElementById('t-clean').addEventListener('click',()=>{const room=S.adminRoom,ids=HELP.filter(h=>h.status==='done'||h.status==='cancel').map(h=>h.id);Promise.all(ids.map(id=>API.delHelp(room,id))).then(()=>toast(`해결된 요청 ${ids.length}개를 지웠어요`)).catch(()=>toast('일부를 지우지 못했어요'))});
+const wipe=(room)=>Promise.all([...HELP.map(h=>API.delHelp(room,h.id)),...PEOPLE.map(p=>API.delPerson(room,p.id)),...AWORKS.map(w=>API.delWork(room,w.id))]);
+document.getElementById('t-reset').addEventListener('click',()=>askConfirm('이 코드의 기록을 모두 지울까요?','도움 요청, 실습 진행 현황, 작품 공유 목록, 공지가 지워집니다. 강의 코드는 그대로 남아요. 되돌릴 수 없어요.','기록 지우기',()=>{
+  const room=S.adminRoom;wipe(room).then(()=>API.saveRoom(room,{notice:'',noticeId:'',now:''})).then(()=>toast('기록을 지웠어요')).catch(()=>toast('일부를 지우지 못했어요'));
+}));
+document.getElementById('t-delroom').addEventListener('click',()=>askConfirm(`강의 코드 ${S.adminRoom}를 삭제할까요?`,'이 코드의 기록이 모두 지워지고, 이 코드로는 더 이상 들어올 수 없어요. 되돌릴 수 없어요.','코드 삭제',()=>{
+  const room=S.adminRoom;wipe(room).then(()=>API.delRoom(room)).then(()=>{offAll(aSubs);S.adminRoom='';save();AROOM={};HELP=[];PEOPLE=[];AWORKS=[];renderTeacher();toast('강의 코드를 삭제했어요')}).catch(()=>toast('삭제하지 못했어요'));
 }));
 document.getElementById('t-logout').addEventListener('click',()=>API.logout().then(()=>toast('로그아웃했어요')));
 let AC=null;
@@ -1210,16 +1381,11 @@ document.getElementById('t-login').addEventListener('submit',async e=>{
   try{await API.login(pin);document.getElementById('t-pin').value='';toast('강사로 로그인했어요')}
   catch(x){const c=(x&&x.code)||'';err.textContent=c==='auth/too-many-requests'?'시도가 너무 많아요. 잠시 후 다시 해 주세요.':c==='auth/network-request-failed'?'인터넷 연결을 확인해 주세요.':'핀번호가 맞지 않아요.';document.getElementById('t-pin').select()}
 });
-let seenHelp=null;
 function onAdmin(ok){
-  isAdmin=ok;unsub.forEach(f=>{try{f()}catch(x){}});unsub=[];HELP=[];PEOPLE=[];seenHelp=null;
+  isAdmin=ok;stopAdmin();
   if(ok){
-    unsub.push(API.watchHelpList(list=>{
-      const openIds=list.filter(h=>h.status==='open').map(h=>h.id);
-      if(seenHelp){const fresh=list.filter(h=>h.status==='open'&&!seenHelp.has(h.id));if(fresh.length){beep();toast(`도움 요청: ${fresh.map(h=>h.name||'이름 없음').join(', ')}`)}}
-      seenHelp=new Set(list.map(h=>h.id));HELP=list;renderHelpList();
-    }));
-    unsub.push(API.watchPeople(list=>{PEOPLE=list;renderProg()}));
+    roomsUnsub=API.listRooms(list=>{ROOMS=list;renderRooms()});
+    if(S.adminRoom)startAdmin(S.adminRoom);
   }else{titleCount=0;setTitle()}
   renderTeacher();renderWorks();
 }
@@ -1231,39 +1397,51 @@ async function firebaseApi(){
   const [{initializeApp},Fs,A]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-firestore.js'),import(base+'firebase-auth.js')]);
   const app=initializeApp(CFG.firebase,'vibe');
   const db=Fs.getFirestore(app),auth=A.getAuth(app);
-  const room=Fs.doc(db,'vibe',CFG.room);
-  const col=n=>Fs.collection(room,n);
+  const rdoc=r=>Fs.doc(db,'vibe',r);
+  const col=(r,n)=>Fs.collection(rdoc(r),n);
   const ts=()=>Fs.serverTimestamp();
   const rows=s=>s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:'estimate'})}));
   const bad=e=>{chip('err','연결 오류');console.warn(e&&e.code)};
   return {
-    watchRoom:cb=>Fs.onSnapshot(room,s=>{chip('ok','실시간 연결');cb(s.exists()?s.data({serverTimestamps:'estimate'}):{})},bad),
-    setRoom:o=>{const d={...o};if(d.noticeAt==='now')d.noticeAt=ts();return Fs.setDoc(room,d,{merge:true})},
-    addHelp:o=>Fs.addDoc(col('help'),{...o,status:'open',at:ts()}).then(r=>r.id),
-    watchHelp:(id,cb)=>Fs.onSnapshot(Fs.doc(col('help'),id),s=>cb(s.exists()?{id,...s.data({serverTimestamps:'estimate'})}:null),()=>cb(null)),
-    setHelp:(id,status)=>Fs.updateDoc(Fs.doc(col('help'),id),{status}),
-    delHelp:id=>Fs.deleteDoc(Fs.doc(col('help'),id)),
-    watchHelpList:cb=>Fs.onSnapshot(Fs.query(col('help'),Fs.orderBy('at','desc'),Fs.limit(300)),s=>cb(rows(s)),bad),
-    savePerson:(cid,o)=>Fs.setDoc(Fs.doc(col('people'),cid),{...o,at:ts()}),
-    watchPeople:cb=>Fs.onSnapshot(Fs.query(col('people'),Fs.limit(400)),s=>cb(rows(s)),bad),
-    delPerson:id=>Fs.deleteDoc(Fs.doc(col('people'),id)),
-    addWork:o=>Fs.addDoc(col('gallery'),{...o,at:ts()}),
-    watchGallery:cb=>Fs.onSnapshot(Fs.query(col('gallery'),Fs.orderBy('at','desc'),Fs.limit(200)),s=>cb(rows(s)),bad),
-    delWork:id=>Fs.deleteDoc(Fs.doc(col('gallery'),id)),
+    getRoom:async r=>{const s=await Fs.getDoc(rdoc(r));return s.exists()?s.data():null},
+    watchRoom:(r,cb)=>Fs.onSnapshot(rdoc(r),s=>{chip('ok','실시간 연결');cb(s.exists()?s.data({serverTimestamps:'estimate'}):null)},bad),
+    saveRoom:(r,o)=>{const d={...o};if(d.noticeAt==='now')d.noticeAt=ts();return Fs.setDoc(rdoc(r),d,{merge:true})},
+    createRoom:(r,o)=>{const d={...o};if(d.createdAt==='now')d.createdAt=ts();return Fs.setDoc(rdoc(r),d)},
+    delRoom:r=>Fs.deleteDoc(rdoc(r)),
+    listRooms:cb=>Fs.onSnapshot(Fs.query(Fs.collection(db,'vibe'),Fs.orderBy('createdAt','desc'),Fs.limit(60)),s=>cb(rows(s)),bad),
+    addHelp:(r,o)=>Fs.addDoc(col(r,'help'),{...o,status:'open',at:ts()}).then(x=>x.id),
+    watchHelp:(r,id,cb)=>Fs.onSnapshot(Fs.doc(col(r,'help'),id),s=>cb(s.exists()?{id,...s.data({serverTimestamps:'estimate'})}:null),()=>cb(null)),
+    setHelp:(r,id,status)=>Fs.updateDoc(Fs.doc(col(r,'help'),id),{status}),
+    delHelp:(r,id)=>Fs.deleteDoc(Fs.doc(col(r,'help'),id)),
+    watchHelpList:(r,cb)=>Fs.onSnapshot(Fs.query(col(r,'help'),Fs.orderBy('at','desc'),Fs.limit(300)),s=>cb(rows(s)),bad),
+    savePerson:(r,cid,o)=>Fs.setDoc(Fs.doc(col(r,'people'),cid),{...o,at:ts()}),
+    watchPeople:(r,cb)=>Fs.onSnapshot(Fs.query(col(r,'people'),Fs.limit(400)),s=>cb(rows(s)),bad),
+    delPerson:(r,id)=>Fs.deleteDoc(Fs.doc(col(r,'people'),id)),
+    addWork:(r,o)=>Fs.addDoc(col(r,'gallery'),{...o,at:ts()}),
+    watchGallery:(r,cb)=>Fs.onSnapshot(Fs.query(col(r,'gallery'),Fs.orderBy('at','desc'),Fs.limit(200)),s=>cb(rows(s)),bad),
+    delWork:(r,id)=>Fs.deleteDoc(Fs.doc(col(r,'gallery'),id)),
     onAuth:cb=>A.onAuthStateChanged(auth,u=>cb(!!(u&&u.email&&u.email.toLowerCase()===CFG.adminEmail))),
     login:pin=>A.signInWithEmailAndPassword(auth,CFG.adminEmail,pin),
     logout:()=>A.signOut(auth)
   };
 }
 async function connectLive(){
-  const mock=window.__VIBE_MOCK;
-  if(!mock&&!CFG.liveHosts.includes(location.hostname))return;
-  setLive(true);chip('','연결 중');paintFab();
-  try{API=mock?mock(CFG):await firebaseApi()}catch(e){API=null;setLive(false);return}
-  API.watchRoom(r=>{ROOM=r||{};renderRoom();renderTeacherRoom()});
-  API.watchGallery(list=>{WORKS=list;renderWorks()});
+  if(!LIVE_MODE)return;
+  setLive(true);chip('','연결 중');paintGate();
+  const urlCode=normCode(new URLSearchParams(location.search).get('code')||'');
+  if(urlCode)document.getElementById('gate-code').value=urlCode;
+  try{
+    API=window.__VIBE_MOCK?window.__VIBE_MOCK(CFG):await Promise.race([firebaseApi(),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),12000))]);
+  }catch(e){
+    API=null;chip('err','연결 안 됨');
+    document.getElementById('gate-err').textContent='실시간 연결이 안 돼요. 학교 인터넷에서 막혔을 수 있어요. 아래 ‘자료만 보기’로 실습 자료는 볼 수 있어요.';
+    document.getElementById('gate-offline').hidden=false;renderTeacher();return;
+  }
+  document.getElementById('gate-go').disabled=false;
   API.onAuth(onAdmin);
-  watchMine();paintDone();paintFab();renderNow();
+  if(urlCode)await tryJoin(urlCode,false);
+  else if(S.room)await tryJoin(S.room,true);
+  paintGate();paintLiveBits();renderNow();
   if(curView==='teacher')renderTeacher();
 }
 

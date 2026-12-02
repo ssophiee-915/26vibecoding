@@ -7,9 +7,18 @@ service cloud.firestore {
     }
 
     match /vibe/{room} {
-      allow read: if true;
-      allow write: if isAdmin()
-        && request.resource.data.keys().hasOnly(['notice', 'noticeId', 'noticeAt', 'now'])
+      function roomOpen() {
+        return exists(/databases/$(database)/documents/vibe/$(room))
+          && get(/databases/$(database)/documents/vibe/$(room)).data.open == true;
+      }
+
+      allow get: if true;
+      allow list, delete: if isAdmin();
+      allow create, update: if isAdmin()
+        && room.matches('[A-Z0-9]{4,12}')
+        && request.resource.data.keys().hasOnly(['open', 'label', 'createdAt', 'notice', 'noticeId', 'noticeAt', 'now'])
+        && request.resource.data.open is bool
+        && (!('label' in request.resource.data) || (request.resource.data.label is string && request.resource.data.label.size() <= 60))
         && (!('notice' in request.resource.data) || (request.resource.data.notice is string && request.resource.data.notice.size() <= 400))
         && (!('noticeId' in request.resource.data) || (request.resource.data.noticeId is string && request.resource.data.noticeId.size() <= 40))
         && (!('now' in request.resource.data) || (request.resource.data.now is string && request.resource.data.now.size() <= 20));
@@ -17,7 +26,8 @@ service cloud.firestore {
       match /help/{id} {
         allow get: if true;
         allow list, delete: if isAdmin();
-        allow create: if request.resource.data.keys().hasOnly(['name', 'view', 'kind', 'msg', 'cid', 'status', 'at'])
+        allow create: if roomOpen()
+          && request.resource.data.keys().hasOnly(['name', 'view', 'kind', 'msg', 'cid', 'status', 'at'])
           && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 30
           && request.resource.data.view is string && request.resource.data.view.size() <= 20
           && request.resource.data.kind is string && request.resource.data.kind.size() <= 30
@@ -33,7 +43,8 @@ service cloud.firestore {
       match /people/{cid} {
         allow get: if true;
         allow list, delete: if isAdmin();
-        allow create, update: if cid.size() <= 40
+        allow create, update: if roomOpen()
+          && cid.size() <= 40
           && request.resource.data.keys().hasOnly(['name', 'done', 'at'])
           && request.resource.data.name is string && request.resource.data.name.size() <= 30
           && request.resource.data.done is map
@@ -44,7 +55,8 @@ service cloud.firestore {
       match /gallery/{id} {
         allow read: if true;
         allow delete: if isAdmin();
-        allow create: if request.resource.data.keys().hasOnly(['title', 'name', 'url', 'tool', 'cid', 'at'])
+        allow create: if roomOpen()
+          && request.resource.data.keys().hasOnly(['title', 'name', 'url', 'tool', 'cid', 'at'])
           && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 60
           && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 30
           && request.resource.data.url is string && request.resource.data.url.size() <= 400 && request.resource.data.url.matches('https://.+')
