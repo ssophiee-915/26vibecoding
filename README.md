@@ -7,7 +7,7 @@
 
 ## 실시간 기능 (파이어베이스)
 
-깃허브 페이지에서 열었을 때만 켜집니다. 고흥 협의회 페이지와 같은 파이어베이스 프로젝트(goheung-17770)를 쓰고, 관리자 계정은 연수용(`vibe@goheung-council.com`)을 따로 씁니다. 데이터는 `vibe/vibe-20261203` 아래에 따로 저장되어 협의회 메모와 섞이지 않습니다.
+깃허브 페이지에서 열었을 때만 켜집니다. 파이어베이스 프로젝트 `vibecoding-f96a7`(이름 261203-vibecoding)의 Cloud Firestore를 쓰고, 강사 계정은 `admin@26vibecoding.com`입니다. 데이터는 `vibe/vibe-20261203` 아래에 저장됩니다.
 
 | 기능 | 연수생 화면 | 강사용 화면 |
 |---|---|---|
@@ -19,9 +19,10 @@
 
 ## 처음 한 번 할 일
 
-1. **연수용 관리자 계정 만들기**: Authentication → 사용자 → 사용자 추가 → 이메일 `vibe@goheung-council.com`, 비밀번호는 새 핀번호(6자리 이상).
-2. **Firestore 규칙 바꾸기**: 파이어베이스 콘솔 → Firestore Database → 규칙 탭 → 내용을 모두 지우고 `firestore.rules` 내용을 붙여 넣은 뒤 **게시**. 협의회 페이지 규칙도 그대로 들어 있습니다.
-3. **깃허브 Pages 켜기**: 저장소 Settings → Pages → Branch `main`, 폴더 `/ (root)` → Save. 1~2분 뒤 위 주소로 열립니다.
+1. **Firestore 만들기**: Firestore Database → 데이터베이스 만들기 → Standard → asia-northeast3(서울) → 프로덕션 모드. (Realtime Database가 아니라 Firestore)
+2. **규칙 게시**: Firestore → 규칙 탭에 `firestore.rules` 내용을 붙여 넣고 게시.
+3. **강사 계정**: Authentication → 로그인 방법에서 이메일/비밀번호 사용 → 사용자 추가 → 이메일 `admin@26vibecoding.com`, 비밀번호는 핀번호(6자리 이상).
+4. **깃허브 Pages 켜기**: 저장소 Settings → Pages → Branch `main`, 폴더 `/ (root)` → Save. 1~2분 뒤 위 주소로 열립니다.
 
 ## 연수 당일
 
