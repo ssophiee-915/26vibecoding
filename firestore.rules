@@ -1,0 +1,84 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email == 'admin@goheung-council.com';
+    }
+
+    // 협의회 메모 문서: councils/{방 이름}
+    // 읽기: 누구나 / 쓰기: 관리자 계정(비밀번호 로그인)만
+    match /councils/{room} {
+      allow read: if true;
+      allow write: if request.auth != null
+        && request.auth.token.email == 'admin@goheung-council.com'
+        && request.resource.data.keys().hasOnly(['schema', 'version', 'savedAt', 'notice', 'memos', 'decisions', 'questions'])
+        && request.resource.data.schema == 'goheung-hs-council'
+        && request.resource.data.version == 1
+        && request.resource.data.notice is string
+        && request.resource.data.notice.size() <= 2000
+        && request.resource.data.memos is list
+        && request.resource.data.memos.size() <= 200
+        && request.resource.data.decisions is map
+        && (!('questions' in request.resource.data) || (request.resource.data.questions is list && request.resource.data.questions.size() <= 200));
+    }
+
+    // 바이브코딩 연수 실습실: vibe/{방 이름}
+    // 공지·지금 진행: 읽기 누구나 / 쓰기 관리자만
+    match /vibe/{room} {
+      allow read: if true;
+      allow write: if isAdmin()
+        && request.resource.data.keys().hasOnly(['notice', 'noticeId', 'noticeAt', 'now'])
+        && (!('notice' in request.resource.data) || (request.resource.data.notice is string && request.resource.data.notice.size() <= 400))
+        && (!('noticeId' in request.resource.data) || (request.resource.data.noticeId is string && request.resource.data.noticeId.size() <= 40))
+        && (!('now' in request.resource.data) || (request.resource.data.now is string && request.resource.data.now.size() <= 20));
+
+      // 도움 요청: 누구나 만들기 / 목록은 관리자만 / 요청한 사람은 자기 요청만 열어 보고 취소
+      match /help/{id} {
+        allow get: if true;
+        allow list, delete: if isAdmin();
+        allow create: if request.resource.data.keys().hasOnly(['name', 'view', 'kind', 'msg', 'cid', 'status', 'at'])
+          && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 30
+          && request.resource.data.view is string && request.resource.data.view.size() <= 20
+          && request.resource.data.kind is string && request.resource.data.kind.size() <= 30
+          && request.resource.data.msg is string && request.resource.data.msg.size() <= 200
+          && request.resource.data.cid is string && request.resource.data.cid.size() <= 40
+          && request.resource.data.status == 'open'
+          && request.resource.data.at == request.time;
+        allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+          && ((isAdmin() && request.resource.data.status in ['open', 'going', 'done', 'cancel'])
+              || (resource.data.status in ['open', 'going'] && request.resource.data.status == 'cancel'));
+      }
+
+      // 실습 '다 했어요' 표시: 연수생 브라우저마다 문서 하나 / 목록은 관리자만
+      match /people/{cid} {
+        allow get: if true;
+        allow list, delete: if isAdmin();
+        allow create, update: if cid.size() <= 40
+          && request.resource.data.keys().hasOnly(['name', 'done', 'at'])
+          && request.resource.data.name is string && request.resource.data.name.size() <= 30
+          && request.resource.data.done is map
+          && request.resource.data.done.keys().hasOnly(['lab1', 'lab2', 'lab3', 'lab4', 'lab5', 'fix', 'prd', 'build', 'polish', 'check'])
+          && request.resource.data.at == request.time;
+      }
+
+      // 작품 공유: 누구나 보고 올리기 / 지우기는 관리자만
+      match /gallery/{id} {
+        allow read: if true;
+        allow delete: if isAdmin();
+        allow create: if request.resource.data.keys().hasOnly(['title', 'name', 'url', 'tool', 'cid', 'at'])
+          && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 60
+          && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 30
+          && request.resource.data.url is string && request.resource.data.url.size() <= 400 && request.resource.data.url.matches('https://.+')
+          && request.resource.data.tool in ['Gemini Canvas', 'Google AI Studio', '기타']
+          && request.resource.data.cid is string && request.resource.data.cid.size() <= 40
+          && request.resource.data.at == request.time;
+      }
+    }
+
+    // 그 밖의 모든 경로는 막아 둡니다.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
