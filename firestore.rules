@@ -3,7 +3,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     function isAdmin() {
-      return request.auth != null && request.auth.token.email == 'admin@goheung-council.com';
+      return request.auth != null && request.auth.token.email == 'vibe@goheung-council.com';
     }
 
     // 협의회 메모 문서: councils/{방 이름}
