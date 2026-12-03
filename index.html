@@ -285,6 +285,17 @@ button.tk-k{cursor:pointer}
 .word b{font-family:var(--display);font-weight:400;font-size:18px}
 .word q{quotes:"“" "”";font-size:16px}
 .word .btn{justify-self:start}
+.bagrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}
+.ba{display:grid;gap:8px;align-content:start;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.ba-h{display:flex;align-items:baseline;gap:4px 8px;flex-wrap:wrap}
+.ba-h b{font-family:var(--display);font-weight:400;font-size:19px}
+.ba-h span{font-size:13.5px;color:var(--muted)}
+.ba-row{display:grid;grid-template-columns:58px minmax(0,1fr);gap:8px;align-items:start;padding:8px 10px;border-radius:10px;font-size:15px;line-height:1.5}
+.ba-row small{font:700 11px/22px var(--body);letter-spacing:.06em;color:var(--muted)}
+.ba-row.bf{background:var(--sunk);color:var(--ink2)}
+.ba-row.af{background:var(--accent-soft)}
+.ba-row.af small{color:var(--accent-text)}
+.ba .btn{justify-self:start}
 .glossary{display:grid}
 .term{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:12px 2px;border-bottom:1px solid var(--line2)}
 .term b{font-family:var(--display);font-weight:400;font-size:18px}
@@ -854,10 +865,21 @@ const P={
 };
 const DESIGN=[['색','강조색은 주황 하나만, 나머지는 회색 계열로'],['대비','연노랑 글씨가 안 보여. 진한 남색으로 바꿔 줘'],['글자 크기','문제 글씨를 지금의 1.5배로'],['여백','카드 사이 간격을 넓혀서 덜 답답하게'],['버튼','손가락으로 누르기 쉽게 버튼 높이를 키워 줘'],['정렬','제목과 시작 버튼을 화면 가운데로']];
 DESIGN.forEach((d,i)=>{P['design-'+i]={label:d[0],text:d[1]}});
+const PARTS=[
+ ['헤더','화면 맨 위 제목 줄','맨 위에 있는 거 좀 깔끔하게 해 줘','헤더에 앱 이름은 왼쪽, 도움말 버튼은 오른쪽에 두고, 헤더 배경은 연한 회색으로 바꿔 줘'],
+ ['카드','내용 하나를 담은 네모 상자','문제들이 다 붙어 있어서 보기 힘들어','문제를 한 개씩 카드로 나누고, 카드 사이를 넉넉히 띄워 줘'],
+ ['탭','눌러서 내용을 바꿔 보는 머리표','화면이 너무 길어. 좀 나눠 줘','‘문제 풀기 · 오답 노트 · 결과’ 세 개의 탭으로 나누고, 지금 보는 탭은 진하게 표시해 줘'],
+ ['모달 (팝업)','화면 가운데 뜨는 확인 창','제출 누르면 한 번 더 물어봐 줘','제출 버튼을 누르면 화면 가운데에 모달을 띄워 ‘제출할까요?’를 묻고, 뒤 배경은 어둡게, 취소·제출 버튼을 둬'],
+ ['토스트','잠깐 떴다 사라지는 알림','저장됐는지 모르겠어','저장하면 화면 아래에 ‘저장했어요’ 토스트를 2초 동안 보여 줘'],
+ ['반응형','화면 크기에 맞춰 배치가 바뀌는 것','휴대폰에서 보면 이상해','반응형으로 바꿔 줘. 휴대폰에서는 카드를 한 줄에 하나, 컴퓨터에서는 세 개씩'],
+ ['드롭다운','눌러서 목록 중 하나를 고르는 칸','학과 쓰는 칸이 불편해','학과는 직접 쓰는 입력창 대신 드롭다운에서 고르게 해 줘'],
+ ['로컬 저장','기록을 이 브라우저에 남겨 두는 것','새로고침하면 다 날아가','진행 상황을 브라우저에 로컬 저장(localStorage)해서 새로고침해도 남게 해 줘. 학생 이름은 저장하지 마']
+];
+PARTS.forEach((d,i)=>{P['part-'+i]={label:d[0],text:d[3]}});
 const IDEAS=[['수업형','작업 공정 순서 맞추기','단계 카드를 순서대로 놓기','작업 공정 단계 카드를 끌어서 순서대로 놓으면 맞는지 알려 주는 앱'],['수업형','전공 용어 짝 맞추기','용어와 뜻 카드를 뒤집어 맞히기','전공 용어와 뜻 카드를 뒤집어 짝을 맞히는 복습 앱'],['평가형','실기평가 루브릭 체크기','항목을 체크하면 피드백 문장 초안까지','실기평가 때 루브릭 항목을 체크하면 점수가 합산되고 피드백 문장 초안이 나오는 앱'],['평가형','자기·동료평가지','별점과 한 줄 의견, 결과는 파일로','별점과 한 줄 의견을 남기고 결과를 파일로 내려받는 자기·동료평가 앱'],['업무형','현장실습 순회지도 기록표','방문일, 확인 사항, 다음 조치','현장실습 순회지도 때 방문일, 확인 사항, 다음 조치를 기록하는 앱'],['업무형','실습실 사용 일지','장비 점검 결과를 넣고 파일로 내려받기','날짜·학급·장비 점검 결과를 넣고 파일로 내려받는 실습실 사용 일지 앱']];
 const TERMS1=[['프롬프트','AI에게 주는 지시. 오늘은 ‘작업지시서’라고 부릅니다'],['웹앱','설치하지 않고 인터넷 브라우저에서 바로 열리는 프로그램'],['HTML','웹 화면을 만드는 언어. Canvas가 대신 써 줍니다'],['미리보기','만든 앱을 그 자리에서 눌러 보는 창 (Preview)'],['버그 · 디버깅','앱이 뜻대로 움직이지 않는 것, 그리고 그것을 고치는 일'],['환각','AI가 사실이 아닌 내용을 그럴듯하게 만들어 내는 것']];
 const TERMS2=[['빌드 (Build)','설명을 받아 AI가 앱을 만들어 내는 과정'],['PRD','만들기 전에 쓰는 앱 설계서'],['API','앱이 AI 같은 다른 서비스를 불러 쓰는 통로'],['API 키','그 통로의 열쇠. 사용량은 열쇠 주인의 계정에 쌓입니다'],['사용량 · 한도','정해진 기간에 AI를 불러 쓸 수 있는 양'],['리믹스 · 복사','남이 만든 앱을 복사해 내 것으로 고쳐 쓰기'],['공유 · 배포','다른 사람이 열 수 있게 앱을 내보내기'],['프론트엔드','사용자가 보고 누르는 화면 쪽. 버튼, 글자, 색, 배치'],['백엔드 · 서버','화면 뒤에서 일을 처리하고 열쇠(API 키)를 보관하는 쪽'],['데이터베이스','앱의 기록을 쌓아 두는 곳']];
-const TERMS=[...TERMS1.map(t=>[...t,'2차시']),['소스','Gemini Notebook에 넣는 자료. 답은 이 안에서만 나옵니다','1차시'],...TERMS2.map(t=>[...t,'3차시'])];
+const TERMS=[...TERMS1.map(t=>[...t,'2차시']),['소스','Gemini Notebook에 넣는 자료. 답은 이 안에서만 나옵니다','1차시'],...TERMS2.map(t=>[...t,'3차시']),['바이브코딩','만들고 싶은 것을 말로 설명하면 AI가 코드를 짜 주는 방식','2차시'],['에이전트','스스로 계획을 세우고 여러 파일을 직접 고치는 AI. AI Studio의 Build가 이렇게 일합니다','3차시'],['버전 · 되돌리기','고칠 때마다 남는 기록. 잘 되던 때로 돌아갈 수 있습니다 (Versions)','3차시'],...PARTS.map(t=>[t[0],t[1]+'. 예: '+t[3],'화면 부품'])];
 
 /* ---------- 메뉴 ---------- */
 const NAV=[
@@ -922,7 +944,7 @@ const NOTES={
  s3:[[31,'각자 다른 앱. 아이디어가 없으면 예시 중 하나를 고르게.'],[32,'크기에 따라 고르는 관계: 화면 하나면 Canvas, 기록·여러 화면·AI 기능이면 AI Studio.'],[33,'결과를 앱 안에 쌓지 않고 화면에서 보거나 파일로 내려받는 앱 권장.']],
  prd:[[34,'작업지시서 → 앱 작업지시서 → PRD로 칸이 늘어나는 흐름. 새로 배우는 게 아님.'],[35,'‘질문은 한 번에 하나씩’이 핵심. 없으면 질문 열 개를 한꺼번에 쏟아냄.'],[36,'핵심 기능 세 개를 넘기지 않기. 욕심나는 기능은 ‘이번엔 안 할 것’으로. 완성 기준은 눈으로 확인할 수 있는 문장.'],[37,'AI 수정 제안을 무조건 받지 말고, 필요한 기능이 빠지지 않았는지 교사가 판단.']],
  build:[[38,'API·API 키는 ‘공유할 때 사용량이 누구 계정에서 나가나’ 정도만. 실습 중 직접 만질 일 없음.'],[39,'예시 PRD 빌드에 약 14분. 메뉴는 영어지만 입력은 한국어로. 학교 계정이 막히면 개인 계정으로. 갤러리 앱을 복사해 시작해도 됨.'],[40,'빌드를 걸어 두고 기다리는 동안 디자인·기능 고치기·막혔을 때를 먼저 설명, 옆 선생님과 PRD 바꿔 읽기.']],
- polish:[[41,'‘예쁘게’는 AI가 확인할 수 없는 말. 한 번에 한 단어씩.'],[42,'‘계획 먼저 듣기’가 처음 하는 분들에게 효과가 큼.'],[43,'서버 혼잡으로 여러 명이 동시에 막히면 강사 화면 시연으로 전환.'],[44,'‘세 번’ 규칙을 미리 알려 두면 한 기능에 매달리는 일을 막음.']],
+ polish:[[41,'‘예쁘게’는 AI가 확인할 수 없는 말. 한 번에 한 단어씩.'],[62,'여덟 개를 외우게 하지 말고, 내 앱에서 바꾸고 싶은 곳 하나를 골라 AFTER 문장을 고쳐 쓰게 하기.'],[42,'‘계획 먼저 듣기’가 처음 하는 분들에게 효과가 큼.'],[43,'서버 혼잡으로 여러 명이 동시에 막히면 강사 화면 시연으로 전환.'],[44,'‘세 번’ 규칙을 미리 알려 두면 한 기능에 매달리는 일을 막음.']],
  check:[[45,'4번(내용 확인)은 AI가 대신 못 함. 평가 앱은 점수 계산을 손으로 맞춰 보기.'],[46,'AI를 부르는 기능은 교사 혼자 쓰는 용도로, 학생에게 나눠 줄 앱은 AI를 부르지 않게.'],[47,'모둠별로 돌아가며 시연. 칭찬보다 ‘멈칫한 곳’ 찾기. 작품 공유에 링크를 올리게 하면 시연 순서 잡기 쉬움.']],
  next:[[48,'1번만 해도 충분. 2번은 학교 개인정보 지침 먼저. 4번은 앱을 잃지 않기 위한 습관.'],[49,'빈칸을 지금 채우게. 날짜와 반이 정해지면 실제로 써 볼 확률이 올라감.'],[50,'오늘 만든 세 가지(퀴즈 문항, 퀴즈 앱, 내 학과 앱)를 다시 짚고, 만족도 조사·산출물 제출 안내.']]
 };
@@ -1120,9 +1142,10 @@ build:()=>vwrap('build',`${head(['3차시','실습 ⑥-2','Google AI Studio','15
   ${sec(40,'PRD로 내 앱을 빌드합니다',`${pcard('build-main')}<div class="panel"><h3>빌드가 끝나면</h3>${nlist([['핵심 기능 3개가 다 들어갔나'],['‘안 할 것’이 끼어들지 않았나'],['빠진 기능은 하나씩 추가 요청']])}</div>`,'실습 ⑥-2 · Google AI Studio · 15분')}
  </div>`,rail('build','<p class="note">학교·교육청 계정으로 들어가지지 않으면 바로 개인 계정으로 바꾸세요. 메뉴 이름은 영어지만 입력은 처음부터 끝까지 한국어로 해도 됩니다.</p>')),
 
-polish:()=>vwrap('polish',`${head(['3차시','Canvas · AI Studio 공통'],'다듬기, 그리고 막혔을 때','디자인은 여섯 단어로, 기능은 한 번에 한 건씩, 막히면 보이는 그대로 말합니다. 필요한 문장을 골라 복사하세요.')}
+polish:()=>vwrap('polish',`${head(['3차시','Canvas · AI Studio 공통'],'다듬기, 그리고 막혔을 때','디자인은 여섯 단어로, 화면 부품은 이름으로, 기능은 한 번에 한 건씩 말합니다. 막히면 보이는 그대로 말합니다. 필요한 문장을 골라 복사하세요.')}
  <div class="vmain">
   ${sec(41,'디자인은 이 여섯 단어로 말합니다',`<div class="cards3">${DESIGN.map((d,i)=>`<div class="mini word"><b>${esc(d[0])}</b><q>${esc(d[1])}</q><button type="button" class="btn sm" data-copy="design-${i}">${ic('copy')}복사</button></div>`).join('')}</div><p class="note">말로 설명하기 어려우면 AI Studio 미리보기 화면에 직접 표시해서 고칠 곳을 가리킬 수도 있습니다.</p>`,'다듬기')}
+  ${sec(62,'화면 부품 이름을 알면 한 번에 바뀝니다',`<p class="note">같은 부탁도 부품 이름을 넣으면 AI가 고칠 곳을 바로 찾습니다. AFTER 문장을 복사해 내 앱에 맞게 바꿔 쓰세요.</p><div class="bagrid">${PARTS.map((d,i)=>`<div class="ba"><div class="ba-h"><b>${esc(d[0])}</b><span>${esc(d[1])}</span></div><div class="ba-row bf"><small>BEFORE</small><span>${esc(d[2])}</span></div><div class="ba-row af"><small>AFTER</small><span>${esc(d[3])}</span></div><button type="button" class="btn sm" data-copy="part-${i}">${ic('copy')}AFTER 복사</button></div>`).join('')}</div>`,'다듬기')}
   ${sec(42,'기능을 고칠 때 지킬 세 가지',`${minis([{tag:'01',t:'주문은 한 번에 한 건',d:'여러 가지를 한꺼번에 시키면 어디서 틀어졌는지 찾기 어렵습니다'},{tag:'02',t:'고치기 전에 계획 듣기',d:'계획이 이상하면 그 자리에서 바로잡습니다'},{tag:'03',t:'잘 되던 때로 돌아가기',d:'망가진 곳을 덧대지 말고, 잘 되던 상태로 되돌린 뒤 다시 요청합니다'}],'cards3')}${pcard('plan-first')}${pcard('rollback')}<p class="note">기능을 하나 붙일 때마다 실습 ⑥-2의 ‘빌드가 끝나면’ 세 가지를 다시 확인합니다.</p>`,'다듬기')}
   ${sec(43,'막혔을 때는 이렇게 말합니다',`${pcard('stuck-err')}${pcard('stuck-split')}${pcard('stuck-why')}<p class="note">같은 오류가 문장을 바꿔도 계속되면 도구 쪽 문제일 수 있습니다. 잠시 뒤 다시 시도합니다.</p>`,'다듬기')}
   ${sec(44,'AI에게 아직 맡기기 어려운 것',`${minis([{tag:'1',t:'로그인·개인 기록',d:'만들 수는 있지만 설정이 많고 개인정보 문제가 따라옵니다'},{tag:'2',t:'여럿이 함께 쓰는 기록',d:'데이터베이스와 권한 설정이 필요해 오래 걸립니다'},{tag:'3',t:'정확해야 하는 계산',d:'성적, 점수 환산은 손 계산으로 꼭 검산합니다'},{tag:'4',t:'앱 속 내용의 사실',d:'AI가 문항이나 설명을 그럴듯하게 지어낼 수 있습니다'}])}${callout('<b>멈출 기준</b> 같은 문제로 세 번 요청해도 안 되면, 그 기능을 빼거나 다음 버전으로 미룹니다.')}`,'다듬기')}
@@ -1161,7 +1184,7 @@ gallery:()=>vwrap('gallery',`${head(['함께 쓰기'],'작품 공유','오늘 �
  </div>`),
 
 terms:()=>vwrap('terms',`${head(['함께 쓰기'],'바이브코딩 용어 사전','외울 필요는 없습니다. 실습 중에 AI가 낯선 말을 쓰면 여기서 찾아보세요.')}
- <div class="vmain"><input class="search" id="term-q" type="search" placeholder="용어나 뜻으로 찾기 (예: 키, 미리보기)" aria-label="용어 찾기"><div class="glossary" id="glossary">${TERMS.map(t=>`<div class="term" data-q="${esc((t[0]+' '+t[1]).toLowerCase())}"><b>${esc(t[0])}</b><span>${esc(t[1])}</span><em>${esc(t[2])}</em></div>`).join('')}</div><p class="note" id="term-empty" hidden>찾는 용어가 없어요.</p></div>`),
+ <div class="vmain"><input class="search" id="term-q" type="search" placeholder="용어나 뜻으로 찾기 (예: 키, 미리보기)" aria-label="용어 찾기"><div class="glossary" id="glossary">${TERMS.map(t=>`<div class="term" data-q="${esc((t[0]+' '+t[1]).toLowerCase())}"><b>${esc(t[0])}</b><span>${esc(t[1])}</span><em>${esc(t[2])}</em></div>`).join('')}</div><p class="note" id="term-empty" hidden>찾는 용어가 없어요.</p><p class="note">‘화면 부품’ 용어는 3차시 <a href="#polish">다듬기</a> 화면에서 BEFORE·AFTER 문장으로 볼 수 있어요.</p></div>`),
 
 backup:()=>vwrap('backup',`${head(['함께 쓰기'],'입력 백업과 초기화','입력과 체크는 이 브라우저에만 저장됩니다. 다른 컴퓨터로 옮기려면 백업 글을 복사해 두었다가 거기서 붙여 넣으세요.')}
  <div class="vmain">
