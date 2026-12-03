@@ -16,12 +16,15 @@ service cloud.firestore {
       allow list, delete: if isAdmin();
       allow create, update: if isAdmin()
         && room.matches('[A-Z0-9]{4,12}')
-        && request.resource.data.keys().hasOnly(['open', 'label', 'createdAt', 'notice', 'noticeId', 'noticeAt', 'now'])
+        && request.resource.data.keys().hasOnly(['open', 'label', 'createdAt', 'notice', 'noticeId', 'noticeAt', 'now', 'spotView', 'spotScene', 'spotId'])
         && request.resource.data.open is bool
         && (!('label' in request.resource.data) || (request.resource.data.label is string && request.resource.data.label.size() <= 60))
         && (!('notice' in request.resource.data) || (request.resource.data.notice is string && request.resource.data.notice.size() <= 400))
         && (!('noticeId' in request.resource.data) || (request.resource.data.noticeId is string && request.resource.data.noticeId.size() <= 40))
-        && (!('now' in request.resource.data) || (request.resource.data.now is string && request.resource.data.now.size() <= 20));
+        && (!('now' in request.resource.data) || (request.resource.data.now is string && request.resource.data.now.size() <= 20))
+        && (!('spotView' in request.resource.data) || (request.resource.data.spotView is string && request.resource.data.spotView.size() <= 20))
+        && (!('spotScene' in request.resource.data) || (request.resource.data.spotScene is int && request.resource.data.spotScene >= 0 && request.resource.data.spotScene <= 30))
+        && (!('spotId' in request.resource.data) || (request.resource.data.spotId is string && request.resource.data.spotId.size() <= 40));
 
       match /help/{id} {
         allow get: if true;
