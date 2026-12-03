@@ -287,6 +287,59 @@ button.tk-k{cursor:pointer}
 .word b{font-family:var(--display);font-weight:400;font-size:18px}
 .word q{quotes:"“" "”";font-size:16px}
 .word .btn{justify-self:start}
+/* 출발점 체크인 */
+.sl:has(> .svwrap){container-type:inline-size}
+.svwrap{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@container (min-width:820px){.svwrap{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}}
+.svform{display:grid;gap:16px}
+.svq{border:0;margin:0;padding:0;display:grid;gap:10px;min-width:0}
+.svq legend{font-family:var(--display);font-size:18px;line-height:1.4;padding:0;margin-bottom:10px}
+.svq legend b{font-weight:400;color:var(--accent-text)}
+.svq legend small{display:block;font-family:var(--body);font-size:13.5px;color:var(--muted)}
+.svopts{display:grid;gap:8px}
+.svopt{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);cursor:pointer;font-size:15.5px;line-height:1.45;position:relative}
+.svopt input,.svchip input{position:absolute;opacity:0;width:1px;height:1px}
+.svopt .svn{width:28px;height:28px;border-radius:14px;display:grid;place-items:center;background:var(--sunk);color:var(--ink2);font-size:15px}
+.svopt:hover,.svchip:hover{border-color:var(--ink2)}
+.svopt:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.svopt:has(input:checked) .svn{background:var(--accent);color:#fff}
+.svopt:has(input:focus-visible),.svchip:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.svchips{display:flex;flex-wrap:wrap;gap:8px}
+.svchip{position:relative;display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);cursor:pointer;font-size:15px}
+.svchip.none{border-style:dashed}
+.svchip:has(input:checked){border-color:var(--accent);background:var(--accent-soft);color:var(--accent-text)}
+.svres{display:grid;gap:16px;align-content:start}
+.svhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.svsec{display:grid;gap:10px}
+.svsec h4{margin:0;font-family:var(--display);font-weight:400;font-size:17px}
+.svq2h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.svbars{display:grid;gap:7px}
+.svbar{display:grid;grid-template-columns:minmax(96px,128px) minmax(0,1fr) 30px 38px;gap:8px;align-items:center;font-size:14.5px}
+.svbar .svl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink2)}
+.svbar .svt{height:14px;border-radius:7px;background:var(--sunk);overflow:hidden}
+.svbar .svt i{display:block;height:100%;border-radius:7px;background:color-mix(in srgb,var(--ink2) 45%,transparent);transition:width .4s ease}
+.svbar.top .svt i{background:var(--accent)}
+.svbar b{font-family:var(--display);font-weight:400;font-size:17px;text-align:right;font-variant-numeric:tabular-nums}
+.svbar small{color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.svgroup{display:flex;flex-wrap:wrap;gap:6px}
+.svgroup span{padding:4px 10px;border-radius:999px;background:var(--sunk);font-size:13.5px;color:var(--ink2)}
+.svgroup b{font-weight:700;color:var(--ink)}
+.svcloud{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 16px;padding:14px 8px;min-height:120px;border-radius:12px;background:var(--sunk);line-height:1.15}
+.svcloud span{font-family:var(--display);color:var(--ink2);font-size:calc(var(--s) * 1px)}
+.svcloud span.top{color:var(--accent-text)}
+.svetc{margin:0}
+.seg.sm button{min-height:32px;padding:4px 10px;font-size:13.5px}
+.svbigbox{width:min(1100px,96vw)}
+.big-res .bignum b{font-size:64px}
+.big-res .svbar{font-size:18px;grid-template-columns:minmax(140px,190px) minmax(0,1fr) 40px 48px}
+.big-res .svbar .svt{height:22px;border-radius:11px}
+.big-res .svbar b{font-size:24px}
+.big-res .svsec h4{font-size:22px}
+.big-res .svcloud{min-height:240px}
+.big-res .svcloud{gap:10px 26px}
+.big-res .svcloud span{font-size:calc(var(--s) * 1.55px)}
+@media (min-width:900px){.big-res{grid-template-columns:1fr 1fr;column-gap:32px}.big-res .svhead{grid-column:1/-1}.big-res > .note{grid-column:1/-1}}
+@media (max-width:760px){.svbar{grid-template-columns:minmax(84px,104px) minmax(0,1fr) 26px 34px;font-size:13.5px}}
 .bagrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}
 .ba{display:grid;gap:8px;align-content:start;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
 .ba-h{display:flex;align-items:baseline;gap:4px 8px;flex-wrap:wrap}
@@ -656,6 +709,12 @@ body.live .views{padding-bottom:110px}
 
 <button type="button" class="fab live-only" id="fab" hidden aria-haspopup="dialog"><svg class="ic" data-i="hand"></svg><span id="fab-t">도움 요청</span></button>
 
+<div class="modal" id="m-sv" role="dialog" aria-modal="true" aria-labelledby="sv-big-t">
+  <div class="big svbigbox">
+    <div class="big-head"><b id="sv-big-t">오늘의 출발점 체크인</b><button type="button" class="ibtn tip-end" data-close aria-label="닫기" data-tip="닫기 (Esc)"><svg class="ic" data-i="x"></svg></button></div>
+    <div id="sv-big" class="svres big-res"></div>
+  </div>
+</div>
 <div class="modal" id="m-big" role="dialog" aria-modal="true" aria-labelledby="big-title">
   <div class="big">
     <div class="big-head"><b id="big-title"></b><button type="button" class="ibtn tip-end" data-close aria-label="닫기" data-tip="닫기 (Esc)"><svg class="ic" data-i="x"></svg></button></div>
@@ -873,6 +932,10 @@ const P={
 };
 const DESIGN=[['색','강조색은 주황 하나만, 나머지는 회색 계열로'],['대비','연노랑 글씨가 안 보여. 진한 남색으로 바꿔 줘'],['글자 크기','문제 글씨를 지금의 1.5배로'],['여백','카드 사이 간격을 넓혀서 덜 답답하게'],['버튼','손가락으로 누르기 쉽게 버튼 높이를 키워 줘'],['정렬','제목과 시작 버튼을 화면 가운데로']];
 DESIGN.forEach((d,i)=>{P['design-'+i]={label:d[0],text:d[1]}});
+const SV_LV=['오늘 처음 접하거나 이름만 들어봤어요.','영상이나 연수로 접했지만, 직접 만들어보지는 않았어요.','예시를 따라 웹앱을 만들어봤어요.','필요한 기능을 직접 구상해 웹앱을 만들거나 수정해봤어요.','만든 웹앱을 실제 수업이나 업무에 활용해봤어요.'];
+const SV_LV_S=['처음 · 이름만','영상·연수로만','따라 만들어 봄','직접 구상·수정','수업·업무에 활용'];
+const SV_NUM='①②③④⑤';
+const SV_T=[['chatgpt','ChatGPT'],['gemini','Gemini'],['jnegpt','JNE GPT'],['claude','Claude'],['notebooklm','NotebookLM'],['canva','Canva AI'],['aistudio','Google AI Studio'],['etc','기타'],['none','아직 사용해 보지 않았어요']];
 const PARTS=[
  ['헤더','화면 맨 위 제목 줄','맨 위에 있는 거 좀 깔끔하게 해 줘','헤더에 앱 이름은 왼쪽, 도움말 버튼은 오른쪽에 두고, 헤더 배경은 연한 회색으로 바꿔 줘'],
  ['카드','내용 하나를 담은 네모 상자','문제들이 다 붙어 있어서 보기 힘들어','문제를 한 개씩 카드로 나누고, 카드 사이를 넉넉히 띄워 줘'],
@@ -940,7 +1003,7 @@ const READY=[['크롬 브라우저','설치할 프로그램은 없습니다. Gem
 
 /* 강사용 진행 메모 (슬라이드 노트) */
 const NOTES={
- home:[[3,'차시마다 도구가 한 단계씩 올라갑니다. 묻는 AI → 자료를 근거로 만드는 AI → 한 화면 앱 Canvas → 기능이 여러 개인 앱 AI Studio.'],[4,'앞 차시 결과물이 다음 차시 재료. 신입생 OT는 정답이 학교 자료 안에 있고 틀려도 부담이 적어 첫 연습 소재로 좋음.'],[5,'개인 구글 계정이 가장 자주 막힘. 실습 전에 모두 AI Studio에 한 번 들어가 보게 하고, 안 되면 바로 개인 계정으로.']],
+ home:[[66,'응답이 모이는 1분 동안 ①~②가 절반을 넘으면 1차시 설명을 천천히, ④~⑤가 많으면 실습 시간을 늘리기.'],[3,'차시마다 도구가 한 단계씩 올라갑니다. 묻는 AI → 자료를 근거로 만드는 AI → 한 화면 앱 Canvas → 기능이 여러 개인 앱 AI Studio.'],[4,'앞 차시 결과물이 다음 차시 재료. 신입생 OT는 정답이 학교 자료 안에 있고 틀려도 부담이 적어 첫 연습 소재로 좋음.'],[5,'개인 구글 계정이 가장 자주 막힘. 실습 전에 모두 AI Studio에 한 번 들어가 보게 하고, 안 되면 바로 개인 계정으로.']],
  s1:[[6,'목표 두 가지: 지시를 어떻게 쓰느냐에 따라 결과가 달라진다 / 내 자료를 근거로 답하는 AI가 따로 있다.'],[7,'도구 이름보다 ‘무엇을 하는 AI인가’로 나누면 새 도구가 나와도 덜 헷갈림. 왼쪽에서 오른쪽으로 한 칸씩.'],[8,'‘내 학과라면 어느 장면이 제일 급한가’ 손들어 묻기. 오늘 실습은 3번 장면.'],[9,'모델 선택 메뉴와 파일 첨부 버튼 위치를 짚어 주기.']],
  show:[['쇼룸','앱 2~3개를 화면에 띄워 학생처럼 직접 눌러 보게 하기. 쓰기는 칩을 누르는 것 위주로, 5번 ‘내가 만들고 싶은 앱’ 한 줄만 꼭 쓰게.'],['쇼룸','제출된 활동지는 강사용 화면 아래에 그림으로 모임. 2~3장을 띄워 같이 읽으면 3차시 PRD 아이디어로 이어짐(5번 한 줄이 PRD 인터뷰에 자동으로 들어감).']],
  lab1:[[10,'‘프롬프트’보다 ‘작업지시서’가 익숙한 말. 네 칸이 다 차 있으면 AI가 되묻거나 엉뚱하게 채울 여지가 줄어듦.'],[11,'BEFORE 먼저 → 새 대화에서 AFTER로 비교. 모델 선택이 되면 같은 지시서를 다른 모델에도.']],
@@ -1015,6 +1078,12 @@ home:()=>`<section class="view" id="v-home" data-title="${TITLE.home}">
  </div>
  <div class="home-grid">
   <div class="home-main">
+   ${sec(66,'오늘의 출발점 체크인',`<div class="svwrap"><form class="panel svform" id="sv-form" novalidate>
+    <fieldset class="svq"><legend><b>Q1.</b> 바이브코딩, 어디까지 경험해 보셨나요? <small>해당하는 가장 높은 단계 하나</small></legend><div class="svopts">${SV_LV.map((t,i)=>`<label class="svopt"><input type="radio" name="sv-lvl" value="${i+1}"><span class="svn">${SV_NUM[i]}</span><span>${esc(t)}</span></label>`).join('')}</div></fieldset>
+    <fieldset class="svq"><legend><b>Q2.</b> 최근 직접 사용해 본 생성형 AI 도구를 모두 골라 주세요. <small>여러 개 선택</small></legend><div class="svchips">${SV_T.map(t=>`<label class="svchip${t[0]==='none'?' none':''}"><input type="checkbox" name="sv-tool" value="${t[0]}"><span>${esc(t[1])}</span></label>`).join('')}</div><label class="fld" id="sv-etcbox" for="sv-etc" hidden>기타 도구 이름<input id="sv-etc" maxlength="30" autocomplete="off" placeholder="예: Perplexity"></label></fieldset>
+    <div class="btn-row"><button type="submit" class="btn primary" id="sv-send">${ic('flag')}체크인 보내기</button><span class="note" id="sv-msg" role="status"></span></div>
+    <p class="note live-off">연수 페이지 주소에서 강의 코드로 들어오면 보낼 수 있고, 결과가 모두에게 실시간으로 보여요.</p>
+   </form><div class="panel svres" id="sv-res" aria-live="polite"></div></div>`,'시작 전 · 1분')}
    ${sec(2,'강사 소개',`<div class="prof">${shot('img/instructor.jpg','강사 김신희(쏘피T) 소개: 교육 및 연수 활동, 외부 협업 활동, 연구회 및 소모임 활동','김신희(쏘피T)')}</div>`)}
    ${sec(3,'150분, 세 단계로 올라갑니다',minis([{tag:'01 · 50분',t:'도구 톺아보기',d:'AI에게 자료를 맡겨 분석하고 학습 자료로 바꾸기',tools:['JNE GPT','Gemini Notebook'],ex:'결과물: 학교생활 OX 퀴즈 문항'},{tag:'02 · 50분',t:'바이브코딩 기초',d:'말로 설명해서 첫 교육용 웹앱 만들기',tools:['Gemini Canvas'],ex:'결과물: 신입생 OX 퀴즈 앱'},{tag:'03 · 50분',t:'바이브코딩 심화',d:'우리 학과에 맞춘 앱을 다듬고 검수해 내보내기',tools:['Google AI Studio'],ex:'결과물: 공유 링크가 있는 내 앱'}],'cards3'),'오늘의 지도')}
    ${sec(4,'자료 하나가 앱이 되기까지',`<ol class="route route-light" aria-label="세 차시를 잇는 흐름">
@@ -1238,6 +1307,7 @@ teacher:()=>vwrap('teacher',`${head(['강사용'],'강사용 화면','강의 코
       <div class="panel"><h3>진행 메모</h3><p class="note" id="t-notes-h"></p><ul class="notes" id="t-notes"></ul></div>
      </div>
      <div class="tcol">
+      <div class="panel" id="t-sv"><div class="btn-row" style="justify-content:space-between"><h3>출발점 체크인</h3><span class="note"><b id="t-svn">0</b>명 응답</span></div><div id="t-svsum"></div><div class="btn-row"><button type="button" class="btn sm primary" id="t-svspot">${ic('spot')}체크인으로 모두 부르기</button><button type="button" class="btn sm" id="t-svbig">${ic('expand')}결과 크게 보기</button><button type="button" class="btn sm" id="t-svclear">결과 비우기</button></div></div>
       <div class="panel"><h3>공지 보내기</h3><label class="fld" for="t-notice">공지 내용 (연수생 화면 위쪽에 고정돼요)<textarea id="t-notice" rows="3" maxlength="400"></textarea></label><div class="ideas" id="t-presets"></div><div class="btn-row"><button type="button" class="btn primary" id="t-send">${ic('mega')}공지 보내기</button><button type="button" class="btn" id="t-clear">공지 내리기</button></div><p class="note" id="t-cur"></p></div>
      </div>
     </div>
@@ -1497,7 +1567,7 @@ document.getElementById('bk-reset').addEventListener('click',()=>askConfirm('모
    ===================================================================== */
 const LIVE_MODE=!!window.__VIBE_MOCK||CFG.liveHosts.includes(location.hostname);
 let API=null,isAdmin=false,joined=false,offlineOK=false,roomClosed=false;
-let ROOM={},WORKS=[],myHelp=null,tSubs=[];
+let ROOM={},WORKS=[],myHelp=null,tSubs=[],SURVEY=[],ASURVEY=[];
 let AROOM={},HELP=[],PEOPLE=[],AWORKS=[],ROOMS=[],aSubs=[],roomsUnsub=null;
 const CODE_CHARS='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const normCode=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
@@ -1555,14 +1625,15 @@ document.getElementById('gate-code').addEventListener('input',e=>{const v=normCo
 document.getElementById('gate-offline').addEventListener('click',()=>{offlineOK=true;setLive(false);paintGate()});
 function startTrainee(code){
   offAll(tSubs);
-  tSubs.push(API.watchRoom(code,r=>{ROOM=r||{};roomClosed=!r||r.open!==true;renderRoom();paintLiveBits()}));
+  tSubs.push(API.watchRoom(code,r=>{ROOM=r||{};roomClosed=!r||r.open!==true;renderRoom();paintLiveBits();paintSvForm()}));
   tSubs.push(API.watchGallery(code,list=>{WORKS=list;renderWorks()}));
+  tSubs.push(API.watchSurvey(code,list=>{SURVEY=list;renderSurvey()}));
   watchMine();paintDone();paintLiveBits();
 }
 function forgetRoom(){
   offAll(tSubs);if(mineUnsub){mineUnsub();mineUnsub=null}
-  S.room='';S.helpId='';save();joined=false;roomClosed=false;ROOM={};WORKS=[];myHelp=null;
-  renderRoom();renderWorks();paintLiveBits();paintGate();
+  S.room='';S.helpId='';save();joined=false;roomClosed=false;ROOM={};WORKS=[];myHelp=null;SURVEY=[];
+  renderRoom();renderWorks();renderSurvey();paintLiveBits();paintGate();
 }
 document.getElementById('room-leave').addEventListener('click',()=>askConfirm('다른 강의 코드로 들어갈까요?','지금 강의에서 나가 코드 입력 화면으로 돌아갑니다. 빈칸에 쓴 내용과 체크는 그대로 남아요.','코드 다시 입력',()=>{forgetRoom();document.getElementById('gate-code').value='';setTimeout(()=>document.getElementById('gate-code').focus(),50)}));
 
@@ -1808,9 +1879,10 @@ function startAdmin(code){
   aSubs.push(API.watchPeople(code,list=>{PEOPLE=list;renderProg()}));
   aSubs.push(API.watchGallery(code,list=>{AWORKS=list;renderTeacherGal()}));
   aSubs.push(API.watchSheets(code,list=>{SHEETS=list;renderSheets()}));
+  aSubs.push(API.watchSurvey(code,list=>{ASURVEY=list;renderSurvey()}));
   renderTeacher();
 }
-function stopAdmin(){offAll(aSubs);if(roomsUnsub){roomsUnsub();roomsUnsub=null}HELP=[];PEOPLE=[];AWORKS=[];SHEETS=[];AROOM={};ROOMS=[];seenHelp=null}
+function stopAdmin(){offAll(aSubs);if(roomsUnsub){roomsUnsub();roomsUnsub=null}HELP=[];PEOPLE=[];AWORKS=[];SHEETS=[];ASURVEY=[];AROOM={};ROOMS=[];seenHelp=null;renderSurvey()}
 document.getElementById('t-dash').addEventListener('click',e=>{
   if(!API||!isAdmin)return;
   const room=S.adminRoom;
@@ -1844,7 +1916,7 @@ document.getElementById('t-send').addEventListener('click',()=>{
 });
 document.getElementById('t-clear').addEventListener('click',()=>API.saveRoom(S.adminRoom,{notice:'',noticeId:''}).then(()=>toast('공지를 내렸어요')).catch(()=>toast('내리지 못했어요')));
 document.getElementById('t-clean').addEventListener('click',()=>{const room=S.adminRoom,ids=HELP.filter(h=>h.status==='done'||h.status==='cancel').map(h=>h.id);Promise.all(ids.map(id=>API.delHelp(room,id))).then(()=>toast(`해결된 요청 ${ids.length}개를 지웠어요`)).catch(()=>toast('일부를 지우지 못했어요'))});
-const wipe=(room)=>Promise.all([...HELP.map(h=>API.delHelp(room,h.id)),...PEOPLE.map(p=>API.delPerson(room,p.id)),...AWORKS.map(w=>API.delWork(room,w.id)),...SHEETS.map(x=>API.delSheet(room,x.id))]);
+const wipe=(room)=>Promise.all([...HELP.map(h=>API.delHelp(room,h.id)),...PEOPLE.map(p=>API.delPerson(room,p.id)),...AWORKS.map(w=>API.delWork(room,w.id)),...SHEETS.map(x=>API.delSheet(room,x.id)),...ASURVEY.map(x=>API.delSurvey(room,x.id))]);
 document.getElementById('t-reset').addEventListener('click',()=>askConfirm('이 코드의 기록을 모두 지울까요?','도움 요청, 실습 진행 현황, 작품 공유 목록, 쇼룸 활동지, 공지가 지워집니다. 강의 코드는 그대로 남아요. 되돌릴 수 없어요.','기록 지우기',()=>{
   const room=S.adminRoom;wipe(room).then(()=>API.saveRoom(room,{notice:'',noticeId:'',now:''})).then(()=>toast('기록을 지웠어요')).catch(()=>toast('일부를 지우지 못했어요'));
 }));
@@ -1920,7 +1992,7 @@ function onAdmin(ok){
     roomsUnsub=API.listRooms(list=>{ROOMS=list;renderRooms()});
     if(S.adminRoom)startAdmin(S.adminRoom);
   }else{titleCount=0;setTitle()}
-  renderTeacher();renderWorks();paintGate();paintFab();paintTbar();paintLabel();
+  renderTeacher();renderWorks();paintGate();paintFab();paintTbar();paintLabel();renderSurvey();
 }
 setInterval(()=>{if(isAdmin&&curView==='teacher')renderHelpList()},30000);
 
@@ -2081,6 +2153,95 @@ document.getElementById('t-sheetall').addEventListener('click',()=>{
   toast(`활동지 ${links.length}장을 내려받아요. 여러 파일 허용을 물으면 ‘허용’을 눌러 주세요`);
 });
 
+
+/* ---------- 오늘의 출발점 체크인 ---------- */
+function svList(){if(joined&&S.room)return SURVEY;if(isAdmin&&S.adminRoom)return ASURVEY;return null}
+function svStats(list){
+  const lv=[0,0,0,0,0],tc={},etc={};
+  list.forEach(x=>{const l=x.lvl|0;if(l>=1&&l<=5)lv[l-1]++;(Array.isArray(x.tools)?x.tools:[]).forEach(t=>{tc[t]=(tc[t]||0)+1});const e=String(x.etc||'').trim();if(e){const k=e.toLowerCase().replace(/\s+/g,'');if(!etc[k])etc[k]={t:e,n:0};etc[k].n++}});
+  return {n:list.length,lv,tc,etc};
+}
+function svBars(rows,n){const mx=Math.max(1,...rows.map(r=>r[1]));return `<div class="svbars">${rows.map(r=>{const pct=n?Math.round(r[1]/n*100):0;return `<div class="svbar${r[1]&&r[1]===mx?' top':''}" aria-label="${esc(r[0])} ${r[1]}명"><span class="svl">${esc(r[0])}</span><span class="svt"><i style="width:${n?Math.max(r[1]?3:0,r[1]/n*100):0}%"></i></span><b>${r[1]}</b><small>${pct}%</small></div>`}).join('')}</div>`}
+function svCloud(st){
+  const items=SV_T.filter(t=>t[0]!=='etc').map(t=>[t[0]==='none'?'아직 없음':t[1],st.tc[t[0]]||0]).concat(Object.values(st.etc).map(e=>[e.t,e.n])).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+  if(!items.length)return '<p class="note">아직 고른 도구가 없어요.</p>';
+  const mx=items[0][1],arr=[];items.forEach((x,i)=>{if(i%2)arr.push(x);else arr.unshift(x)});
+  return `<div class="svcloud">${arr.map(x=>`<span class="${x[1]===mx?'top':''}" style="--s:${(15+29*x[1]/mx).toFixed(1)}" title="${x[1]}명">${esc(x[0])}</span>`).join('')}</div>`;
+}
+function svHTML(big){
+  const list=svList();
+  if(!LIVE_MODE||!API)return `<h3>실시간 결과</h3><p class="note">연수 페이지 주소에서 강의 코드로 들어오면 모두의 응답이 여기에 막대그래프와 단어 구름으로 바로 보여요.</p>`;
+  if(!list)return `<h3>실시간 결과</h3><p class="note">강의 코드로 들어오면 결과가 보여요.</p>`;
+  const st=svStats(list),n=st.n,mode=S.svMode==='cloud'?'cloud':'bar';
+  const g=[st.lv[0]+st.lv[1],st.lv[2],st.lv[3]+st.lv[4]];
+  const tools=SV_T.map(t=>[t[0]==='none'?'아직 사용해 보지 않음':t[1],st.tc[t[0]]||0]).sort((a,b)=>b[1]-a[1]);
+  return `<div class="svhead"><div class="bignum"><b>${n}</b><span>명 응답</span></div>${big?'':`<button type="button" class="btn sm" data-svbig>${ic('expand')}크게 보기</button>`}</div>
+  ${n?'':'<p class="note">아직 응답이 없어요. 체크인을 보내면 바로 반영돼요.</p>'}
+  <div class="svsec"><h4>Q1 · 바이브코딩 경험</h4>${svBars(st.lv.map((c,i)=>[SV_NUM[i]+' '+SV_LV_S[i],c]),n)}<div class="svgroup"><span>①~② 처음·보기만 <b>${g[0]}</b></span><span>③ 따라 해 봄 <b>${g[1]}</b></span><span>④~⑤ 직접·활용 <b>${g[2]}</b></span></div></div>
+  <div class="svsec"><div class="svq2h"><h4>Q2 · 써 본 생성형 AI 도구</h4><div class="seg sm" role="group" aria-label="보기 방식"><button type="button" data-svmode="bar" aria-pressed="${mode==='bar'}">막대</button><button type="button" data-svmode="cloud" aria-pressed="${mode==='cloud'}">단어 구름</button></div></div>${mode==='cloud'?svCloud(st):svBars(tools,n)}${mode==='bar'&&Object.keys(st.etc).length?`<p class="note svetc">기타: ${Object.values(st.etc).sort((a,b)=>b.n-a.n).map(e=>esc(e.t)+(e.n>1?` (${e.n})`:'')).join(', ')}</p>`:''}</div>`;
+}
+function renderSurvey(){
+  const el=document.getElementById('sv-res');if(el)el.innerHTML=svHTML(false);
+  const bg=document.getElementById('m-sv');if(bg&&bg.classList.contains('open'))document.getElementById('sv-big').innerHTML=svHTML(true);
+  const tn=document.getElementById('t-svn');
+  if(tn){const st=svStats(ASURVEY);tn.textContent=st.n;const g=[st.lv[0]+st.lv[1],st.lv[2],st.lv[3]+st.lv[4]];const top=SV_T.filter(t=>t[0]!=='none'&&t[0]!=='etc').map(t=>[t[1],st.tc[t[0]]||0]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,3);
+    document.getElementById('t-svsum').innerHTML=st.n?`<div class="svgroup"><span>①~② 처음·보기만 <b>${g[0]}</b></span><span>③ 따라 해 봄 <b>${g[1]}</b></span><span>④~⑤ 직접·활용 <b>${g[2]}</b></span></div><p class="note">많이 써 본 도구: ${top.length?top.map(x=>`${esc(x[0])} ${x[1]}`).join(' · '):'아직 없음'}</p>`:'<p class="note">아직 응답이 없어요. 연수 시작 때 ‘체크인으로 모두 부르기’를 누르세요.</p>';
+    ['t-svspot','t-svclear'].forEach(id=>{document.getElementById(id).disabled=!S.adminRoom});}
+  paintSvForm();
+}
+function paintSvForm(){
+  const f=document.getElementById('sv-form');if(!f)return;
+  const sv=S.sv||{};
+  f.querySelectorAll('input[name="sv-lvl"]').forEach(r=>{r.checked=+r.value===sv.lvl});
+  f.querySelectorAll('input[name="sv-tool"]').forEach(c=>{c.checked=(sv.tools||[]).includes(c.value)});
+  const eb=document.getElementById('sv-etcbox');eb.hidden=!(sv.tools||[]).includes('etc');
+  const ei=document.getElementById('sv-etc');if(document.activeElement!==ei)ei.value=sv.etc||'';
+  const can=!!(API&&joined&&S.room&&!roomClosed);
+  document.getElementById('sv-send').disabled=!can;
+  document.getElementById('sv-send').lastChild.textContent=sv.sent?'다시 보내기':'체크인 보내기';
+  const m=document.getElementById('sv-msg');if(!m.dataset.busy)m.textContent=sv.sent?'보냈어요. 고쳐서 다시 보내도 돼요.':(LIVE_MODE&&API&&!joined?'강의 코드로 들어오면 보낼 수 있어요.':'');
+}
+function readSv(){
+  const f=document.getElementById('sv-form'),r=f.querySelector('input[name="sv-lvl"]:checked');
+  return {lvl:r?+r.value:0,tools:[...f.querySelectorAll('input[name="sv-tool"]:checked')].map(c=>c.value),etc:document.getElementById('sv-etc').value.trim().slice(0,30)};
+}
+document.addEventListener('change',e=>{
+  const t=e.target;if(!t.closest||!t.closest('#sv-form'))return;
+  if(t.name==='sv-tool'){
+    const f=document.getElementById('sv-form');
+    if(t.value==='none'&&t.checked)f.querySelectorAll('input[name="sv-tool"]').forEach(c=>{if(c!==t)c.checked=false});
+    if(t.value!=='none'&&t.checked)f.querySelector('input[value="none"]').checked=false;
+  }
+  const d=readSv();S.sv={...(S.sv||{}),lvl:d.lvl,tools:d.tools,etc:d.etc};save();
+  document.getElementById('sv-etcbox').hidden=!d.tools.includes('etc');
+});
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='sv-etc'){S.sv={...(S.sv||{}),etc:e.target.value.trim().slice(0,30)};save()}});
+document.addEventListener('submit',async e=>{
+  if(e.target.id!=='sv-form')return;e.preventDefault();
+  const d=readSv(),m=document.getElementById('sv-msg');
+  if(!d.lvl){m.textContent='Q1에서 하나를 골라 주세요.';return}
+  if(!d.tools.length){m.textContent='Q2에서 하나 이상 골라 주세요.';return}
+  if(!d.tools.includes('etc'))d.etc='';
+  if(!API||!joined||!S.room){m.textContent='강의 코드로 들어오면 보낼 수 있어요.';return}
+  const b=document.getElementById('sv-send');b.disabled=true;m.dataset.busy='1';m.textContent='보내는 중…';
+  try{await API.saveSurvey(S.room,S.cid,{lvl:d.lvl,tools:d.tools,etc:d.etc});S.sv={...d,sent:true};save();delete m.dataset.busy;toast('체크인을 보냈어요');renderSurvey()}
+  catch(x){delete m.dataset.busy;m.textContent='보내지 못했어요. 잠시 뒤 다시 눌러 주세요.';b.disabled=false}
+});
+document.addEventListener('click',e=>{
+  const mb=e.target.closest&&e.target.closest('[data-svmode]');
+  if(mb){S.svMode=mb.dataset.svmode;save();renderSurvey();return}
+  if(e.target.closest&&e.target.closest('[data-svbig]')){document.getElementById('sv-big').innerHTML=svHTML(true);openModal('m-sv');return}
+});
+document.getElementById('t-svbig').addEventListener('click',()=>{document.getElementById('sv-big').innerHTML=svHTML(true);openModal('m-sv')});
+document.getElementById('t-svspot').addEventListener('click',()=>{
+  if(!API||!isAdmin||!S.adminRoom)return;const room=S.adminRoom;
+  askConfirm('체크인으로 모두 부를까요?','연수생 화면이 3초 뒤 ‘오늘의 출발점 체크인’으로 이동해요.','모두 부르기',()=>API.saveRoom(room,{now:'home',spotView:'home',spotScene:0,spotId:'s'+Date.now().toString(36)}).then(()=>toast('연수생 화면을 체크인으로 불렀어요')).catch(()=>toast('보내지 못했어요')));
+});
+document.getElementById('t-svclear').addEventListener('click',()=>{
+  if(!API||!isAdmin||!S.adminRoom)return;const room=S.adminRoom;
+  askConfirm('체크인 결과를 비울까요?',`이 강의 코드(${room})에 모인 응답 ${ASURVEY.length}개가 지워져요. 연수생은 다시 보낼 수 있어요.`,'비우기',()=>Promise.all(ASURVEY.map(x=>API.delSurvey(room,x.id))).then(()=>toast('체크인 결과를 비웠어요')).catch(()=>toast('지우지 못했어요')));
+});
+
 /* ---------- 파이어베이스 연결 ---------- */
 async function firebaseApi(){
   const base='https://www.gstatic.com/firebasejs/10.12.2/';
@@ -2113,6 +2274,9 @@ async function firebaseApi(){
     saveSheet:(r,cid,o)=>Fs.setDoc(Fs.doc(col(r,'sheets'),cid),{...o,at:ts()}),
     watchSheets:(r,cb)=>Fs.onSnapshot(Fs.query(col(r,'sheets'),Fs.limit(200)),s=>cb(rows(s)),bad),
     delSheet:(r,id)=>Fs.deleteDoc(Fs.doc(col(r,'sheets'),id)),
+    saveSurvey:(r,cid,o)=>Fs.setDoc(Fs.doc(col(r,'survey'),cid),{...o,at:ts()}),
+    watchSurvey:(r,cb)=>Fs.onSnapshot(Fs.query(col(r,'survey'),Fs.limit(400)),s=>cb(rows(s)),bad),
+    delSurvey:(r,id)=>Fs.deleteDoc(Fs.doc(col(r,'survey'),id)),
     watchShowroom:cb=>Fs.onSnapshot(Fs.query(Fs.collection(db,'showroom'),Fs.orderBy('at','asc'),Fs.limit(30)),s=>cb(rows(s)),bad),
     addShow:o=>Fs.addDoc(Fs.collection(db,'showroom'),{...o,at:ts()}),
     delShow:id=>Fs.deleteDoc(Fs.doc(db,'showroom',id)),
@@ -2145,6 +2309,7 @@ async function connectLive(){
 renderShows();
 show();
 paintDone();
+renderSurvey();
 connectLive();
 }
 </script>
